@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DingWatch — Local-First Information Hub &amp; MCP Server</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-brand">
+      <button id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <img src="icon.svg" alt="" class="brand-icon" width="22" height="22">
+      <span class="logo">DingWatch</span>
+      <span class="pill subtle" id="edition-pill">Local-First</span>
+    </div>
+    <div class="topbar-status">
+      <span class="badge" id="service-badge">Checking…</span>
+      <span class="disk-mini" aria-live="polite">
+        <span class="disk-label">Disk</span>
+        <span class="disk-bar"><span id="disk-fill"></span></span>
+        <span class="disk-text" id="disk-text">--</span>
+      </span>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Primary Navigation">
+    <nav>
+      <ul class="nav-list">
+        <li class="nav-group-label">Workspace</li>
+        <li><button class="nav-item active" data-section="overview">Overview</button></li>
+        <li><button class="nav-item" data-section="inbox">Inbox &amp; Search</button></li>
+        <li class="nav-group-label">Sources &amp; Storage</li>
+        <li><button class="nav-item" data-section="watchers">Watchers</button></li>
+        <li><button class="nav-item" data-section="collections">Spaces</button></li>
+        <li><button class="nav-item" data-section="backups">Backups</button></li>
+        <li><button class="nav-item" data-section="runs">Run Logs</button></li>
+        <li><button class="nav-item" data-section="settings">Settings &amp; MCP</button></li>
+      </ul>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="sidebar-hint">127.0.0.1 Only · Zero Telemetry</div>
+    </div>
+  </aside>
+
+  <main class="main" id="main" role="main">
+    <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+    <!-- OVERVIEW -->
+    <section id="section-overview" class="section active">
+      <div class="section-header">
+        <div>
+          <h1>Overview</h1>
+          <p class="subtitle">Local-first indexing across folders, SMB shares, Apple Mail, HTTP/RSS snapshots, Vision OCR, and stdio MCP.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="btn-overview-note">+ Quick Note</button>
+          <button class="btn primary" id="btn-quick-watcher">+ New Watcher</button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card stat-card"><div class="stat-title">Watchers</div><div class="stat-value" id="stat-watchers">--</div></div>
+        <div class="card stat-card"><div class="stat-title">Spaces</div><div class="stat-value" id="stat-collections">--</div></div>
+        <div class="card stat-card"><div class="stat-title">Indexed Items</div><div class="stat-value" id="stat-items">--</div></div>
+        <div class="card stat-card"><div class="stat-title">Starred</div><div class="stat-value" id="stat-starred">--</div></div>
+        <div class="card stat-card"><div class="stat-title">Local Storage</div><div class="stat-value" id="stat-bytes">--</div></div>
+        <div class="card stat-card"><div class="stat-title">Verified Backups</div><div class="stat-value" id="stat-backups">--</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Disk Safety Guard</h2>
+          <div class="disk-panel">
+            <div class="disk-row">
+              <span class="badge" id="disk-level">--</span>
+              <span class="mono" id="disk-size">--</span>
+            </div>
+            <div class="disk-bar-large"><span id="disk-fill-large"></span></div>
+            <div class="disk-legend">
+              <span>Used <strong id="disk-used">--</strong></span>
+              <span>Free <strong id="disk-free">--</strong></span>
+              <span>Thresholds 80% / 90% / 95%</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Indexed Sources</h2>
+          <div id="adapter-breakdown" class="pill-wrap"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Runs</h2>
+        <div class="table-wrap">
+          <table class="data-table" id="overview-runs">
+            <thead><tr><th>Type</th><th>Status</th><th>Started</th><th>Stats</th><th>Error</th></tr></thead>
+            <tbody><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- INBOX & SEARCH -->
+    <section id="section-inbox" class="section">
+      <div class="section-header">
+        <div>
+          <h1>Inbox &amp; Search</h1>
+          <p class="subtitle">SQLite FTS5 full-text search · Drag PDF, Office, or images for instant on-device Vision OCR · Shortcuts: j/k navigate, s star, e archive.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn primary" id="btn-new-note">+ Quick Note</button>
+          <button class="btn" id="btn-upload-file">+ Upload File</button>
+          <input type="file" id="inbox-file-input" multiple hidden>
+          <button class="btn" id="btn-export-md">Export MD</button>
+          <button class="btn" id="btn-export-csv">CSV</button>
+          <button class="btn" id="btn-export-json">JSON</button>
+        </div>
+      </div>
+
+      <div class="smart-tabs" id="smart-tabs">
+        <button class="chip active" data-preset="all">All Active</button>
+        <button class="chip" data-preset="today">Today</button>
+        <button class="chip" data-preset="starred">Starred ★</button>
+        <button class="chip" data-preset="email">Apple Mail</button>
+        <button class="chip" data-preset="file">Files</button>
+        <button class="chip" data-preset="http">Web / RSS</button>
+        <button class="chip" data-preset="note">Notes</button>
+        <button class="chip" data-preset="archived">Archived</button>
+      </div>
+
+      <div class="card filters">
+        <label class="grow">Full-Text Search (FTS5)
+          <input type="search" id="inbox-query" placeholder="Search titles, body text, OCR text, authors, tags, or notes…">
+        </label>
+        <label>Space
+          <select id="inbox-collection"><option value="">All Spaces</option></select>
+        </label>
+        <label>Source
+          <select id="inbox-adapter">
+            <option value="">All Sources</option>
+            <option value="local_dir">Local Folder / SMB</option>
+            <option value="mail_emlx">Apple Mail (.emlx)</option>
+            <option value="http">HTTP / RSS Snapshot</option>
+            <option value="command">Command Probe / Notes</option>
+          </select>
+        </label>
+        <button class="btn primary" id="btn-inbox-search">Search</button>
+      </div>
+
+      <div class="bulk-bar" id="bulk-bar" hidden>
+        <span id="bulk-count">0 selected</span>
+        <div class="btn-group">
+          <button class="btn sm" id="btn-bulk-star">Star</button>
+          <button class="btn sm" id="btn-bulk-tag">Add Tag</button>
+          <button class="btn sm" id="btn-bulk-archive">Archive</button>
+          <button class="btn sm" id="btn-bulk-clear">Clear</button>
+        </div>
+      </div>
+
+      <div id="inbox-dropzone" class="dropzone">Drop PDF, DOCX, XLSX, PNG, JPG, or TXT files here for local indexing &amp; on-device Vision OCR</div>
+
+      <div class="inbox-split">
+        <div class="card inbox-list-card">
+          <div class="list-meta-row">
+            <label class="checkbox-inline"><input type="checkbox" id="inbox-select-all"> <span id="inbox-count">0 items</span></label>
+          </div>
+          <div id="inbox-list" class="inbox-list"></div>
+          <div class="list-footer" id="inbox-pager" hidden>
+            <button class="btn sm" type="button" id="btn-inbox-more">Load More</button>
+          </div>
+        </div>
+        <div class="card inbox-detail-card" id="inbox-detail">
+          <div class="empty-state">Select an item on the left to read full content, run Vision OCR, or add notes.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WATCHERS -->
+    <section id="section-watchers" class="section">
+      <div class="section-header">
+        <div>
+          <h1>Watchers</h1>
+          <p class="subtitle">Manage incremental collectors across local folders, SMB shares, Apple Mail, HTTP/RSS endpoints, and command probes.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="btn-run-all-watchers">Run All Enabled</button>
+          <button class="btn primary" id="btn-new-watcher">+ New Watcher</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table" id="watchers-table">
+            <thead>
+              <tr><th>Name</th><th>Adapter</th><th>Source</th><th>Space</th><th>Schedule</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPACES -->
+    <section id="section-collections" class="section">
+      <div class="section-header">
+        <div>
+          <h1>Spaces</h1>
+          <p class="subtitle">Group watchers by project or topic with automatic pattern=tag rules and retention policies.</p>
+        </div>
+        <button class="btn primary" id="btn-new-collection">+ New Space</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table" id="collections-table">
+            <thead>
+              <tr><th>Name</th><th>Category</th><th>Items</th><th>Tags</th><th>Sensitivity</th><th>Rules</th><th>Actions</th></tr>
+            </thead>
+            <tbody><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BACKUPS -->
+    <section id="section-backups" class="section">
+      <div class="section-header">
+        <div>
+          <h1>Backups &amp; Restore</h1>
+          <p class="subtitle">Atomic snapshots verified file-by-file with SHA-256 manifests and safe offline restore.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h2>Create Verified Snapshot</h2>
+          <form id="backup-form" class="form">
+            <label>Space
+              <select id="backup-collection" required><option value="all">All Spaces</option></select>
+            </label>
+            <label>Target Directory (optional)
+              <input type="text" id="backup-target" autocomplete="off" placeholder="~/Library/Application Support/DingWatch/backups">
+            </label>
+            <label class="checkbox"><input type="checkbox" id="backup-confirm"> Confirm writes over 1 GiB</label>
+            <button class="btn primary" type="submit">Create Backup</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Scheduled Backup Policy</h2>
+          <form id="policy-form" class="form">
+            <label>Space
+              <select id="policy-collection" required></select>
+            </label>
+            <label>Target Directory
+              <input type="text" id="policy-target" placeholder="/path/to/backups" required>
+            </label>
+            <label>Interval (minutes)
+              <input type="number" id="policy-interval" min="15" max="43200" value="1440">
+            </label>
+            <label class="checkbox"><input type="checkbox" id="policy-enabled" checked> Enabled</label>
+            <button class="btn primary" type="submit">Save Policy</button>
+          </form>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <h2>Snapshot History</h2>
+        <div class="table-wrap">
+          <table class="data-table" id="backups-table">
+            <thead><tr><th>Space</th><th>Path</th><th>Status</th><th>Files / Size</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RUN LOGS -->
+    <section id="section-runs" class="section">
+      <div class="section-header"><h1>Run Logs</h1></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table" id="runs-table">
+            <thead><tr><th>Type</th><th>Status</th><th>Started</th><th>Stats</th><th>Error</th></tr></thead>
+            <tbody><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS & MCP -->
+    <section id="section-settings" class="section">
+      <div class="section-header">
+        <div>
+          <h1>Settings &amp; MCP</h1>
+          <p class="subtitle">Local storage health, offline license status, security guarantees, and zero-dependency stdio MCP setup.</p>
+        </div>
+        <button class="btn" id="btn-settings-refresh" type="button">Refresh Status</button>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card stat-card"><div class="stat-title">Version &amp; Bind</div><div class="stat-value compact mono" id="set-kpi-version">--</div><div class="hint mono" id="set-kpi-bind">127.0.0.1</div></div>
+        <div class="card stat-card"><div class="stat-title">Edition</div><div class="stat-value compact" id="set-kpi-edition">--</div><div class="hint" id="set-kpi-edition-sub">Offline Ed25519</div></div>
+        <div class="card stat-card"><div class="stat-title">On-Device OCR</div><div class="stat-value compact" id="set-kpi-ocr">--</div><div class="hint" id="set-kpi-ocr-sub">Apple Vision + PDFKit</div></div>
+        <div class="card stat-card"><div class="stat-title">Local Footprint</div><div class="stat-value compact mono" id="set-kpi-storage">--</div><div class="hint" id="set-kpi-disk">--</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Local Storage &amp; Maintenance</h2>
+            <span class="badge" id="set-disk-badge">--</span>
+          </div>
+          <div class="settings-breakdown-grid">
+            <div class="sb-cell"><span>SQLite FTS5 Index</span><strong class="mono" id="sb-db">--</strong></div>
+            <div class="sb-cell"><span>Content Objects</span><strong class="mono" id="sb-objects">--</strong></div>
+            <div class="sb-cell"><span>Attachments</span><strong class="mono" id="sb-downloads">--</strong></div>
+            <div class="sb-cell"><span>Snapshots</span><strong class="mono" id="sb-backups">--</strong></div>
+          </div>
+          <dl class="kv-list mt-12">
+            <div><dt>Data Root</dt><dd class="mono" id="setting-data-root">--</dd></div>
+            <div><dt>Objects Dir</dt><dd class="mono" id="setting-objects-dir">--</dd></div>
+            <div><dt>Backups Dir</dt><dd class="mono" id="setting-backups-dir">--</dd></div>
+          </dl>
+          <div class="mt-12 info-box" id="gc-summary">Orphan object scan: click Scan to inspect unreferenced files (never auto-deleted).</div>
+          <div class="btn-group mt-12">
+            <button class="btn sm" type="button" id="btn-gc-preview">Scan Orphans</button>
+            <button class="btn sm" type="button" id="btn-gc-run" disabled>Clean Orphans</button>
+            <button class="btn sm" type="button" id="btn-db-maintain">Optimize SQLite &amp; FTS5</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>AI Agent Stdio MCP Setup</h2>
+            <button class="btn sm" type="button" id="btn-copy-mcp">Copy JSON</button>
+          </div>
+          <p class="hint">Add DingWatch to Claude Code, Cursor, Codex, or Gemini CLI (pure Python stdlib, zero pip dependencies):</p>
+          <pre class="code-block" id="mcp-config-snippet">{
+  "mcpServers": {
+    "dingwatch": {
+      "command": "python3",
+      "args": ["-m", "dingwatch.cli", "mcp"]
+    }
+  }
+}</pre>
+          <h3 class="mt-12">Security &amp; Privacy Guarantees</h3>
+          <ul class="notice-list" id="settings-privacy"></ul>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <dialog id="modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 id="modal-title">Dialog</h2>
+      <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+    <div id="modal-actions" class="modal-actions"></div>
+  </dialog>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

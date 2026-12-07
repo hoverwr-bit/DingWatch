@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dingwatch"
+version = "1.0.0"
+description = "Local-first universal information hub (folders/SMB, Apple Mail, HTTP/RSS snapshots, Vision OCR) with SQLite FTS5 search and zero-dependency stdio MCP."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["local-first", "sqlite", "fts5", "ocr", "vision", "mcp", "knowledge-base", "macos"]
+
+[project.scripts]
+dingwatch = "dingwatch.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dingwatch*"]
