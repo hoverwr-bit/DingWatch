@@ -46,6 +46,10 @@ def _is_test_synthetic(rel_path: str, line: str) -> bool:
     return "synthetic" in low or "fixture" in low or "test_key" in low or "dummy" in low
 
 
+def _is_public_cask_sha256(rel_path: str, line: str) -> bool:
+    return rel_path.endswith(".rb") and "Casks/" in rel_path and line.lstrip().startswith('sha256 "')
+
+
 def audit_text(text: str, rel_path: str, extra_terms: list[str] | None = None) -> list[dict[str, str | int]]:
     findings: list[dict[str, str | int]] = []
     terms = extra_terms if extra_terms is not None else _extra_terms()
@@ -59,6 +63,8 @@ def audit_text(text: str, rel_path: str, extra_terms: list[str] | None = None) -
                 if rule_name in ("hex64_secret", "numeric_chatroom_id", "long_numeric_uid") and _is_test_synthetic(
                     rel_path, line
                 ):
+                    continue
+                if rule_name == "hex64_secret" and _is_public_cask_sha256(rel_path, line):
                     continue
                 findings.append({"file": rel_path, "line": lineno, "rule": rule_name})
     return findings

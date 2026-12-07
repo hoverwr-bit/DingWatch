@@ -27,6 +27,17 @@ from .adapters import CollectorEngine
 from .adapters.base import classify_tags
 from .adapters.local_dir import OFFICE_EXTS, _decode_text_smart, extract_office_text
 from .backup import BackupEngine
+from .discover import (
+    analyze_storage_insights,
+    apply_quick_setup,
+    configure_ai_client,
+    discover_ai_clients,
+    open_full_disk_access_settings,
+    pick_local_folder,
+    run_health_check,
+    scan_local_sources,
+    sniff_rss_feeds,
+)
 from .ocr import extract_image_text, extract_pdf_text, find_ocr_binary, is_image_filename, ocr_stored_item
 from .router import Router
 from .store import AppError, AppStore, atomic_json, disk_info, now_iso, path_within, resolve_path
@@ -100,6 +111,53 @@ class DingWatchApp:
         @r.post("/api/storage/maintain")
         def _post_maintain(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
             h._json(200, self.store.maintain_database())
+
+        @r.get("/api/discover/sources")
+        def _get_discover_sources(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            h._json(200, scan_local_sources(self.store))
+
+        @r.post("/api/discover/apply")
+        def _post_discover_apply(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            sources = body.get("sources") or []
+            if any(isinstance(s, dict) and s.get("pro_only") for s in sources):
+                edition.require("cloud_drives", data_dir=self.store.root)
+            h._json(200, apply_quick_setup(self.store, self.collector, sources, run_now=bool(body.get("run_now", True))))
+
+        @r.post("/api/discover/pick-folder")
+        def _post_pick_folder(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            h._json(200, pick_local_folder(str(body.get("prompt") or "Select a folder for DingWatch")))
+
+        @r.post("/api/discover/rss")
+        def _post_discover_rss(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            h._json(200, sniff_rss_feeds(str(body.get("url") or "")))
+
+        @r.get("/api/discover/ai-clients")
+        def _get_ai_clients(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            h._json(200, discover_ai_clients(self.store.root))
+
+        @r.post("/api/discover/ai-clients/apply")
+        def _post_ai_clients_apply(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            h._json(
+                200,
+                configure_ai_client(
+                    str(body.get("client_id") or ""),
+                    str(body.get("action") or "install"),
+                    self.store.root,
+                ),
+            )
+
+        @r.get("/api/discover/health-check")
+        def _get_health_check(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            ocr_ok = bool(find_ocr_binary(self.store) or (sys.platform == "darwin" and shutil.which("swiftc")))
+            h._json(200, run_health_check(self.store, ocr_available=ocr_ok))
+
+        @r.post("/api/discover/open-fda")
+        def _post_open_fda(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            h._json(200, open_full_disk_access_settings())
+
+        @r.get("/api/discover/storage-insights")
+        def _get_storage_insights(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            h._json(200, analyze_storage_insights(self.store))
 
 
         return r

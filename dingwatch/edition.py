@@ -34,6 +34,7 @@ FEATURE_MIN: dict[str, str] = {
     "digest": "pro",
     "encrypted_backup": "pro",
     "remote_offload": "pro",
+    "cloud_drives": "pro",
 }
 
 _RANK = {name: i for i, name in enumerate(EDITIONS)}

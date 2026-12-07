@@ -1,25 +1,268 @@
-/* DingWatch Global v1.0 WebUI — Zero-build ES2020, 127.0.0.1 CSRF-protected, Apple-light UX */
+/* DingWatch Global v1.1 WebUI — Simple & Expert Dual-Mode, EN/ZH Bilingual, Zero-Build ES2020 */
 (() => {
   "use strict";
 
   const PAGE_SIZE = 100;
 
+  const I18N = {
+    en: {
+      mode_simple: "Simple",
+      mode_expert: "Expert",
+      disk_label: "Disk",
+      nav_simple_group: "Quick Workspace",
+      nav_simple_search: "Search & Files",
+      nav_simple_scan: "Scan & Connect",
+      nav_simple_health: "Health, AI & Backup",
+      nav_workspace: "Workspace",
+      nav_overview: "Overview",
+      nav_inbox: "Inbox & Search",
+      nav_quick_scan: "Quick Scan Wizard",
+      nav_sources: "Sources & Storage",
+      nav_watchers: "Watchers",
+      nav_spaces: "Spaces",
+      nav_backups: "Backups",
+      nav_runs: "Run Logs",
+      nav_health_doctor: "Health & Storage Doctor",
+      nav_settings: "Settings & MCP",
+      scan_title: "Scan & Connect Sources",
+      scan_subtitle: "No paths to type — scan your Mac, check the boxes you want, and start searching locally in seconds.",
+      btn_pick_folder: "+ Pick Folder (Finder)…",
+      btn_scan_mac: "Scan My Mac",
+      presets_heading: "1-Click Starter Packs",
+      presets_hint: "Pick a scenario to auto-check recommended folders below",
+      preset_office_title: "Office & Receipts",
+      preset_office_desc: "Documents + Downloads + Apple Mail for quotes, PDFs, and invoices.",
+      preset_dev_title: "Developer Docs",
+      preset_dev_desc: "Documents + Desktop + local notes, ready for Claude Code & Cursor MCP.",
+      preset_personal_title: "Personal Archive",
+      preset_personal_desc: "Desktop screenshots + iCloud Drive + Downloads with Vision OCR.",
+      scan_folders_heading: "My Mac Folders & Apple Mail",
+      scan_safe_badge: "Protected paths (.ssh / .env) auto-skipped",
+      scan_prompt: 'Click "Scan My Mac" to detect local folders, drives, and Apple Mail.',
+      scan_pro_heading: "Cloud Drives & SSH Vaults",
+      scan_pro_hint: "Auto-detected Dropbox / Google Drive / OneDrive folders and ~/.ssh/config host aliases (never reads private keys).",
+      scan_pro_empty: 'Run "Scan My Mac" to detect synced cloud drives and SSH aliases.',
+      rss_heading: "Follow Any Website or Blog (Auto-Detect RSS)",
+      rss_hint: "Paste any website homepage or blog URL — DingWatch automatically discovers its RSS/Atom feed.",
+      btn_detect_rss: "Detect Feed",
+      btn_start_organizing: "Start Organizing Selected Sources",
+      health_title: "Health, AI & Backup",
+      health_subtitle: "1-click Mac health check, automatic AI assistant connection, read-only duplicate finder, and safe local backups.",
+      btn_recheck: "Run Health Check",
+      btn_quick_backup: "Backup Now",
+      health_checks_heading: "System Health Check",
+      ai_connect_heading: "1-Click Connect AI Assistants (MCP)",
+      ai_connect_hint: "Automatically backs up your existing config (.dingwatch.bak) before connecting. Zero cloud uploads.",
+      storage_doctor_heading: "Storage Doctor — Duplicates & Large Files",
+      storage_readonly_badge: "Read-Only · Never Auto-Deletes",
+      storage_doctor_hint: 'Exact SHA-256 duplicates and largest indexed files on your Mac. Click "Reveal in Finder" to inspect or move safely.',
+      dup_files_heading: "Exact Duplicate Files (SHA-256)",
+      large_files_heading: "Largest Indexed Files",
+      inbox_title: "Search & Files",
+      inbox_subtitle: "Instant local search across folders, Apple Mail, screenshots (Vision OCR), PDFs, and notes.",
+      btn_quick_note: "+ Quick Note",
+      btn_upload_file: "+ Upload File",
+      btn_save_view: "Save View",
+      btn_digest: "Digest",
+      btn_search: "Search",
+      view_list: "List",
+      view_gallery: "Gallery",
+      chip_all: "All",
+      chip_today: "Today",
+      chip_starred: "Starred ★",
+      chip_files: "Files",
+      chip_mail: "Apple Mail",
+      chip_web: "Web / RSS",
+      chip_notes: "Notes",
+      chip_archived: "Archived",
+      dropzone_hint: "Drop PDF, DOCX, XLSX, PNG, JPG, or TXT files here for instant local indexing & on-device Vision OCR",
+      btn_add_sources: "+ Add Folders / Mail",
+      btn_load_more: "Load More",
+      detail_empty: "Select an item on the left to read full content, run Vision OCR, or add notes.",
+      overview_title: "Overview",
+      overview_subtitle: "Local-first indexing across folders, SMB shares, Apple Mail, HTTP/RSS snapshots, Vision OCR, and stdio MCP.",
+      btn_generate_digest: "Generate Digest",
+      btn_new_watcher: "+ New Watcher",
+      stat_watchers: "Watchers",
+      stat_spaces: "Spaces",
+      stat_items: "Indexed Items",
+      stat_starred: "Starred",
+      stat_storage: "Local Storage",
+      stat_backups: "Verified Backups",
+      disk_guard_heading: "Disk Safety Guard",
+      indexed_sources_heading: "Indexed Sources",
+      recent_runs_heading: "Recent Runs",
+      watchers_title: "Watchers",
+      watchers_subtitle: "Manage incremental collectors across local folders, SMB shares, Apple Mail, HTTP/RSS endpoints, and command probes.",
+      btn_run_all: "Run All Enabled",
+      spaces_title: "Spaces",
+      spaces_subtitle: "Group watchers by project or topic with automatic pattern=tag rules and retention policies.",
+      btn_new_space: "+ New Space",
+      backups_title: "Backups & Restore",
+      backups_subtitle: "Atomic snapshots verified file-by-file with SHA-256 manifests and safe offline restore.",
+      runs_title: "Run Logs",
+      settings_title: "Settings & MCP",
+      settings_subtitle: "Local storage health, offline license status, security guarantees, and zero-dependency stdio MCP setup.",
+    },
+    zh: {
+      mode_simple: "傻瓜模式",
+      mode_expert: "专业模式",
+      disk_label: "磁盘",
+      nav_simple_group: "极简工作台",
+      nav_simple_search: "搜索与文件",
+      nav_simple_scan: "一键扫描勾选",
+      nav_simple_health: "体检 · AI · 备份",
+      nav_workspace: "工作区",
+      nav_overview: "总览",
+      nav_inbox: "收件箱与检索",
+      nav_quick_scan: "扫描勾选向导",
+      nav_sources: "采集与存储",
+      nav_watchers: "采集器",
+      nav_spaces: "空间与规则",
+      nav_backups: "备份与远程卷",
+      nav_runs: "运行日志",
+      nav_health_doctor: "体检与重复文件",
+      nav_settings: "设置与 MCP",
+      scan_title: "一键扫描本机并勾选",
+      scan_subtitle: "不用手打任何路径——扫描电脑常见文件夹、共享盘和邮件，打勾即刻开始本地整理与全文搜索。",
+      btn_pick_folder: "+ 从访达选文件夹…",
+      btn_scan_mac: "扫描我的电脑",
+      presets_heading: "一键场景包",
+      presets_hint: "点击下方场景卡片，自动勾选推荐目录",
+      preset_office_title: "职场办公与发票",
+      preset_office_desc: "文稿 + 下载 + Apple Mail，自动归集报价、合同与 PDF。",
+      preset_dev_title: "开发者知识库",
+      preset_dev_desc: "文稿 + 桌面 + 本地笔记，随时一键接入 Claude Code / Cursor。",
+      preset_personal_title: "个人截图与资料",
+      preset_personal_desc: "桌面截图 + iCloud + 下载目录，自动本地 Vision 识字。",
+      scan_folders_heading: "本机文件夹、共享盘与 Apple Mail",
+      scan_safe_badge: "已自动跳过 .ssh / .env 等私密文件",
+      scan_prompt: "点击「扫描我的电脑」自动发现常用文件夹、外接磁盘和 Apple Mail。",
+      scan_pro_heading: "本地网盘目录与 SSH 远程主机",
+      scan_pro_hint: "自动识别 Dropbox / Google Drive / OneDrive 与 ~/.ssh/config 主机别名（绝不读取私钥）。",
+      scan_pro_empty: "运行「扫描我的电脑」以发现已同步网盘和 SSH 主机。",
+      rss_heading: "订阅任意网站 / 博客（自动嗅探 RSS）",
+      rss_hint: "只需粘贴网站首页网址，自动识别 RSS/Atom 订阅源。",
+      btn_detect_rss: "自动识别订阅",
+      btn_start_organizing: "开始整理已勾选项",
+      health_title: "体检、AI 一键接入与备份",
+      health_subtitle: "一键排查权限与空间、自动为 Claude/Cursor 配置 MCP、只读查看重复/大文件、快速本地备份。",
+      btn_recheck: "重新体检",
+      btn_quick_backup: "立即本地备份",
+      health_checks_heading: "系统一键体检",
+      ai_connect_heading: "一键接入 AI 助手（MCP）",
+      ai_connect_hint: "写入前自动备份原配置（.dingwatch.bak），绝不上传云端。",
+      storage_doctor_heading: "磁盘瘦身顾问 — 重复文件与大文件",
+      storage_readonly_badge: "严格只读 · 绝不自动删除",
+      storage_doctor_hint: "基于 SHA-256 精确识别完全相同的重复文件与占用最大文件，点击「在访达显示」自行确认转移或清理。",
+      dup_files_heading: "完全重复文件（SHA-256）",
+      large_files_heading: "体积最大文件 Top 15",
+      inbox_title: "搜索与文件",
+      inbox_subtitle: "秒搜本机文件、Apple Mail 邮件、截图 OCR 文字、PDF 与笔记。",
+      btn_quick_note: "+ 速记",
+      btn_upload_file: "+ 上传/识字",
+      btn_save_view: "保存视图",
+      btn_digest: "生成简报",
+      btn_search: "搜索",
+      view_list: "列表",
+      view_gallery: "画廊",
+      chip_all: "全部",
+      chip_today: "今日",
+      chip_starred: "星标 ★",
+      chip_files: "文件",
+      chip_mail: "邮件",
+      chip_web: "网页/订阅",
+      chip_notes: "笔记",
+      chip_archived: "已归档",
+      dropzone_hint: "拖拽 PDF / Word / Excel / 截图图片到这里，立刻本地建索引并自动 Vision 识字",
+      btn_add_sources: "+ 添加文件夹 / 邮件",
+      btn_load_more: "加载更多",
+      detail_empty: "点击左侧任意条目即可阅读全文、触发 Vision 识字或添加个人笔记。",
+      overview_title: "总览",
+      overview_subtitle: "本地优先多源索引、Vision OCR、SQLite FTS5 全文搜索与零依赖 stdio MCP。",
+      btn_generate_digest: "生成简报",
+      btn_new_watcher: "+ 新建采集器",
+      stat_watchers: "采集器",
+      stat_spaces: "空间",
+      stat_items: "已索引条目",
+      stat_starred: "星标",
+      stat_storage: "本地占用",
+      stat_backups: "已校验备份",
+      disk_guard_heading: "磁盘水位守护",
+      indexed_sources_heading: "信息源分布",
+      recent_runs_heading: "最近运行",
+      watchers_title: "采集器 Watchers",
+      watchers_subtitle: "精细管理本地目录、SMB、Apple Mail、HTTP/RSS 与自定义探针。",
+      btn_run_all: "运行全部启用项",
+      spaces_title: "空间 Spaces",
+      spaces_subtitle: "按项目分组并配置 pattern=tag 自动打标规则。",
+      btn_new_space: "+ 新建空间",
+      backups_title: "备份与恢复",
+      backups_subtitle: "逐文件 SHA-256 校验的原子快照，支持离线验证与安全目录恢复。",
+      runs_title: "运行日志",
+      settings_title: "设置与 MCP",
+      settings_subtitle: "本地存储健康度、离线 Ed25519 授权与 MCP 配置。",
+    },
+  };
+
   const state = {
     csrf: "",
-    section: "overview",
+    uiMode: localStorage.getItem("dw_ui_mode") || "simple",
+    lang: localStorage.getItem("dw_lang") || "en",
+    section: "inbox",
+    inboxView: "list",
     collections: [],
     watchers: [],
     items: [],
     totalItems: 0,
-    offset: 0,
     selectedItemId: null,
     selectedIds: new Set(),
     preset: "all",
     capabilities: { edition: "community", pro_build: false },
+    scanData: null,
+    scanSelected: new Map(), // key -> source spec
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function t(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang === "zh" ? "zh" : "en";
+    localStorage.setItem("dw_lang", state.lang);
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    $("#lang-en")?.classList.toggle("active", state.lang === "en");
+    $("#lang-zh")?.classList.toggle("active", state.lang === "zh");
+    $$("[data-i18n]").forEach((el) => {
+      const k = el.getAttribute("data-i18n");
+      if (k) el.textContent = t(k);
+    });
+    if ($("#inbox-query")) {
+      $("#inbox-query").placeholder =
+        state.lang === "zh"
+          ? "搜索任意文件名、邮件内容、截图 OCR 文字或笔记…"
+          : "Search any file, email, screenshot OCR text, or note…";
+    }
+  }
+
+  function applyMode(mode) {
+    state.uiMode = mode === "expert" ? "expert" : "simple";
+    localStorage.setItem("dw_ui_mode", state.uiMode);
+    document.body.setAttribute("data-ui-mode", state.uiMode);
+    $("#mode-simple")?.classList.toggle("active", state.uiMode === "simple");
+    $("#mode-expert")?.classList.toggle("active", state.uiMode === "expert");
+    const simpleAllowed = new Set(["inbox", "scan", "health"]);
+    if (state.uiMode === "simple" && !simpleAllowed.has(state.section)) {
+      switchSection("inbox");
+    } else if (state.uiMode === "expert" && state.section === "inbox") {
+      switchSection("overview");
+    } else {
+      switchSection(state.section);
+    }
+  }
 
   function esc(str) {
     return String(str ?? "")
@@ -38,19 +281,20 @@
   }
 
   function fmtTime(iso) {
-    if (!iso) return "--";
+    if (!iso) return "—";
     return String(iso).replace("T", " ").slice(0, 19);
   }
 
   function formatRulesDisplay(rules) {
-    if (!rules) return "";
+    if (!rules) return "—";
     if (Array.isArray(rules)) {
-      return rules
+      const txt = rules
         .map((r) => (typeof r === "string" ? r : r && r.match && r.tag ? `${r.match}=${r.tag}` : ""))
         .filter(Boolean)
         .join("; ");
+      return txt || "—";
     }
-    return String(rules).replace(/\n/g, "; ");
+    return String(rules).replace(/\n/g, "; ") || "—";
   }
 
   function formatRulesLines(rules) {
@@ -78,9 +322,7 @@
     const headers = Object.assign({}, opts.headers || {});
     if (method !== "GET" && method !== "HEAD") {
       headers["X-DingWatch-Token"] = state.csrf;
-      if (method !== "DELETE") {
-        headers["Content-Type"] = "application/json";
-      }
+      if (method !== "DELETE") headers["Content-Type"] = "application/json";
     }
     const resp = await fetch(path, {
       method,
@@ -93,7 +335,12 @@
       err.code = data.code || "";
       err.status = resp.status;
       if (resp.status === 402 && data.code === "pro_license_required") {
-        toast("Pro feature — activate an offline DW2 or DingKit Bundle DK2 key in Settings & MCP.", true);
+        toast(
+          state.lang === "zh"
+            ? "该功能属于 Pro 专业版——可在「专业模式 → 设置与 MCP」离线激活 DW2 / DK2 密钥。"
+            : "Pro feature — activate an offline DW2 or DingKit Bundle DK2 key in Expert → Settings & MCP.",
+          true
+        );
       }
       throw err;
     }
@@ -132,6 +379,8 @@
     $("#overlay").classList.remove("open");
     if (name === "overview") loadOverview();
     if (name === "inbox") loadInbox(false);
+    if (name === "scan") loadScanWizard(false);
+    if (name === "health") loadHealthSection();
     if (name === "watchers") loadWatchers();
     if (name === "collections") loadCollections();
     if (name === "backups") loadBackups();
@@ -182,9 +431,7 @@
       if (!sel) return;
       const prev = sel.value;
       sel.innerHTML = includeAll ? '<option value="">All Spaces</option>' : "";
-      if (selId === "#backup-collection") {
-        sel.innerHTML = '<option value="all">All Spaces</option>';
-      }
+      if (selId === "#backup-collection") sel.innerHTML = '<option value="all">All Spaces</option>';
       state.collections.forEach((c) => {
         const opt = document.createElement("option");
         opt.value = c.id;
@@ -197,6 +444,257 @@
     fill("#backup-collection", false);
     fill("#policy-collection", false);
   }
+
+  /* ==================== SIMPLE MODE: SCAN & CONNECT WIZARD ==================== */
+
+  function updateScanFooter() {
+    const n = state.scanSelected.size;
+    $("#scan-selected-count").textContent =
+      state.lang === "zh" ? `已勾选 ${n} 个信息源` : `${n} source(s) selected`;
+    $("#btn-scan-apply").disabled = n === 0;
+  }
+
+  function renderSourceCard(item) {
+    const key = `${item.adapter}:${item.source}`;
+    const checked = state.scanSelected.has(key);
+    const countTxt =
+      item.sample_files !== undefined
+        ? `${item.sample_files}${item.truncated ? "+" : ""} files` +
+          (item.sample_bytes ? ` · ${fmtBytes(item.sample_bytes)}` : "")
+        : "";
+    const statusBadge = item.already_watched
+      ? '<span class="badge ok">Connected</span>'
+      : item.permission_denied
+      ? '<span class="badge warn">Needs Access</span>'
+      : item.pro_only
+      ? '<span class="badge info">Pro</span>'
+      : "";
+    const fdaBtn = item.permission_denied
+      ? '<button type="button" class="btn sm mt-8" data-open-fda="1">Grant Full Disk Access</button>'
+      : "";
+    return `<label class="source-card ${checked ? "selected" : ""}" data-src-key="${esc(key)}">
+      <input type="checkbox" class="scan-check" data-src-key="${esc(key)}" ${checked ? "checked" : ""} ${
+      item.permission_denied ? "disabled" : ""
+    }>
+      <div class="source-card-body">
+        <div class="source-card-title">${esc(item.label)} ${statusBadge}</div>
+        <div class="source-card-desc">${esc(item.description || item.source)}</div>
+        <div class="source-card-meta">${esc(countTxt || item.source)}</div>
+        ${fdaBtn}
+      </div>
+    </label>`;
+  }
+
+  async function loadScanWizard(forceRescan = false) {
+    if (!forceRescan && state.scanData) {
+      renderScanResults();
+      return;
+    }
+    const grid = $("#scan-folders-grid");
+    grid.innerHTML = '<div class="empty-state">Scanning local folders, volumes, and Apple Mail…</div>';
+    try {
+      const data = await api("/api/discover/sources");
+      state.scanData = data;
+      renderScanResults();
+    } catch (err) {
+      grid.innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderScanResults() {
+    const data = state.scanData;
+    if (!data) return;
+    const allLocal = [...(data.folders || []), ...(data.volumes || [])];
+    if (data.mail && data.mail.available) allLocal.push(data.mail);
+
+    const byKey = new Map();
+    allLocal.forEach((it) => byKey.set(`${it.adapter}:${it.source}`, it));
+    (data.cloud_drives || []).forEach((it) => byKey.set(`${it.adapter}:${it.source}`, it));
+
+    const grid = $("#scan-folders-grid");
+    grid.innerHTML = allLocal.length
+      ? allLocal.map(renderSourceCard).join("")
+      : '<div class="empty-state">No standard folders detected. Use "+ Pick Folder (Finder)…" above.</div>';
+
+
+    $$(".scan-check").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const key = cb.dataset.srcKey;
+        const spec = byKey.get(key) || state.scanSelected.get(key);
+        if (cb.checked && spec) state.scanSelected.set(key, spec);
+        else state.scanSelected.delete(key);
+        cb.closest(".source-card")?.classList.toggle("selected", cb.checked);
+        updateScanFooter();
+      });
+    });
+
+    $$("[data-open-fda]").forEach((btn) => {
+      btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        await api("/api/discover/open-fda", { method: "POST", body: {} });
+        toast("Opened macOS Privacy & Security → Full Disk Access");
+      });
+    });
+
+    updateScanFooter();
+  }
+
+  function applyStarterPack(pack) {
+    if (!state.scanData) {
+      loadScanWizard(true).then(() => applyStarterPack(pack));
+      return;
+    }
+    const wantIds = {
+      office: new Set(["folder:documents", "folder:downloads", "mail:apple_mail"]),
+      dev: new Set(["folder:documents", "folder:desktop"]),
+      personal: new Set(["folder:desktop", "folder:downloads", "folder:icloud"]),
+    }[pack];
+    if (!wantIds) return;
+    const pool = [...(state.scanData.folders || []), ...(state.scanData.volumes || [])];
+    if (state.scanData.mail && state.scanData.mail.available && !state.scanData.mail.permission_denied) {
+      pool.push(state.scanData.mail);
+    }
+    pool.forEach((it) => {
+      if (wantIds.has(it.id)) {
+        state.scanSelected.set(`${it.adapter}:${it.source}`, it);
+      }
+    });
+    renderScanResults();
+    toast(state.lang === "zh" ? "已按场景勾选推荐源，点击下方「开始整理」即可生效" : "Starter pack checked — click Start Organizing below.");
+  }
+
+  /* ==================== SIMPLE MODE: HEALTH, AI CONNECT & STORAGE DOCTOR ==================== */
+
+  async function loadHealthSection() {
+    const [hc, ai, st] = await Promise.all([
+      api("/api/discover/health-check"),
+      api("/api/discover/ai-clients"),
+      api("/api/discover/storage-insights"),
+    ]);
+
+    const hList = $("#health-checks-list");
+    hList.innerHTML = (hc.checks || [])
+      .map((c) => {
+        let actBtn = "";
+        if (c.action === "open_fda") actBtn = '<button class="btn sm" data-h-act="open_fda">Open Privacy Settings</button>';
+        else if (c.action === "goto_scan") actBtn = '<button class="btn sm primary" data-h-act="goto_scan">Scan My Mac</button>';
+        else if (c.action === "storage_doctor") actBtn = '<button class="btn sm" data-h-act="maintain">Optimize DB</button>';
+        return `<div class="health-row">
+          <div class="health-row-main">
+            <div class="health-row-title"><span class="badge ${esc(c.status)}">${esc(c.status.toUpperCase())}</span> ${esc(c.title)}</div>
+            <div class="health-row-detail">${esc(c.detail)}</div>
+          </div>
+          ${actBtn}
+        </div>`;
+      })
+      .join("");
+
+    $$("[data-h-act]", hList).forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const act = btn.dataset.hAct;
+        if (act === "open_fda") {
+          await api("/api/discover/open-fda", { method: "POST", body: {} });
+          toast("Opened macOS Privacy & Security → Full Disk Access");
+        } else if (act === "goto_scan") {
+          switchSection("scan");
+        } else if (act === "maintain") {
+          await api("/api/storage/maintain", { method: "POST", body: {} });
+          toast("SQLite index optimized");
+          loadHealthSection();
+        }
+      });
+    });
+
+    const aiList = $("#ai-clients-list");
+    aiList.innerHTML = (ai.clients || [])
+      .map(
+        (c) => `<div class="health-row">
+          <div class="health-row-main">
+            <div class="health-row-title">${esc(c.name)} <span class="badge ${c.configured ? "ok" : c.installed ? "info" : ""}">${
+          c.configured ? "Connected" : c.installed ? "Detected" : "Not Found"
+        }</span></div>
+            <div class="health-row-detail mono">${esc(c.config_path)}</div>
+          </div>
+          <button type="button" class="btn sm ${c.configured ? "danger" : "primary"}" data-ai-id="${esc(c.id)}" data-ai-act="${
+          c.configured ? "remove" : "install"
+        }">${c.configured ? "Disconnect" : "Connect"}</button>
+        </div>`
+      )
+      .join("");
+
+    $$("[data-ai-id]", aiList).forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          const res = await api("/api/discover/ai-clients/apply", {
+            method: "POST",
+            body: { client_id: btn.dataset.aiId, action: btn.dataset.aiAct },
+          });
+          toast(
+            res.configured
+              ? `Connected ${btn.dataset.aiId} (backup saved as .dingwatch.bak). Restart the app to use DingWatch MCP.`
+              : `Disconnected ${btn.dataset.aiId}.`
+          );
+          await loadHealthSection();
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    });
+
+    const dupList = $("#dup-groups-list");
+    const dups = st.duplicate_groups || [];
+    $("#storage-doctor-summary").textContent = dups.length
+      ? `Found ${dups.length} exact duplicate group(s) (~${fmtBytes(st.duplicate_reclaimable_bytes || 0)} potentially reclaimable). Read-only — click Reveal in Finder to inspect.`
+      : "No exact duplicate files found yet. Scan more folders to analyze duplicates and large files.";
+    dupList.innerHTML = dups.length
+      ? dups
+          .map(
+            (g) => `<div class="health-row">
+              <div class="health-row-main">
+                <div class="health-row-title">${esc(g.items[0]?.title || g.sha256_short)} <span class="badge warn">${g.count} copies · ${fmtBytes(
+              g.reclaimable_bytes
+            )}</span></div>
+                <div class="health-row-detail mono">${g.items.map((m) => esc(m.relative_path || m.title)).join(" | ")}</div>
+              </div>
+              <button type="button" class="btn sm" data-reveal-id="${esc(g.items[0]?.id || "")}">Reveal</button>
+            </div>`
+          )
+          .join("")
+      : '<div class="info-box">No exact duplicates detected.</div>';
+
+    const lgList = $("#large-files-list");
+    const large = st.largest_files || [];
+    lgList.innerHTML = large.length
+      ? large
+          .slice(0, 8)
+          .map(
+            (f) => `<div class="health-row">
+              <div class="health-row-main">
+                <div class="health-row-title">${esc(f.title)} <span class="pill mono">${fmtBytes(f.size)}</span></div>
+                <div class="health-row-detail mono">${esc(f.relative_path || f.channel || "")}</div>
+              </div>
+              <button type="button" class="btn sm" data-reveal-id="${esc(f.id)}">Reveal</button>
+            </div>`
+          )
+          .join("")
+      : '<div class="info-box">No large files indexed yet.</div>';
+
+    $$("[data-reveal-id]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!btn.dataset.revealId) return;
+        try {
+          await api(`/api/items/${encodeURIComponent(btn.dataset.revealId)}/reveal`, { method: "POST", body: {} });
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    });
+
+    if (st.disk) updateDiskWidgets(st.disk);
+  }
+
+  /* ==================== OVERVIEW & INBOX ==================== */
 
   async function loadOverview() {
     const [ov, runs] = await Promise.all([api("/api/overview"), api("/api/runs")]);
@@ -213,7 +711,7 @@
     const entries = Object.entries(byAdapter);
     breakdown.innerHTML = entries.length
       ? entries.map(([k, v]) => `<span class="pill">${esc(k)} <strong>${v}</strong></span>`).join("")
-      : '<span class="hint">No items indexed yet. Create a watcher or drop a file into Inbox.</span>';
+      : '<span class="hint">No items indexed yet. Use Quick Scan Wizard or drop a file into Inbox.</span>';
 
     const tbody = $("#overview-runs tbody");
     const list = (runs.items || []).slice(0, 8);
@@ -225,7 +723,7 @@
               <td><span class="badge ${r.status === "success" ? "ok" : r.status === "failed" ? "err" : "warn"}">${esc(r.status)}</span></td>
               <td class="mono">${esc(fmtTime(r.started_at))}</td>
               <td class="mono">${esc(JSON.stringify(r.stats || {}))}</td>
-              <td>${esc(r.error || "")}</td>
+              <td>${esc(r.error || "—")}</td>
             </tr>`
           )
           .join("")
@@ -258,19 +756,50 @@
     $("#bulk-count").textContent = `${n} selected`;
   }
 
+  function isLikelyImage(it) {
+    const name = String(it.relative_path || it.title || "").toLowerCase();
+    return /\.(png|jpe?g|webp|gif|heic)$/.test(name) && Boolean(it.object_path);
+  }
+
   function renderInboxList() {
     const listEl = $("#inbox-list");
-    $("#inbox-count").textContent = `${state.items.length} of ${state.totalItems} items`;
+    $("#inbox-count").textContent = `${state.items.length} / ${state.totalItems}`;
     const pager = $("#inbox-pager");
     if (pager) pager.hidden = state.items.length >= state.totalItems;
 
     if (!state.items.length) {
-      listEl.innerHTML = '<div class="empty-state">No matching items.</div>';
-      $("#inbox-detail").innerHTML =
-        '<div class="empty-state">Select an item on the left to read full content, run Vision OCR, or add notes.</div>';
+      listEl.className = "inbox-list";
+      listEl.innerHTML = `<div class="empty-state">
+        <p>${state.lang === "zh" ? "还没有索引到任何内容。" : "Nothing indexed yet."}</p>
+        <button type="button" class="btn primary mt-12" id="btn-inline-scan">${
+          state.lang === "zh" ? "一键扫描我的电脑 →" : "Scan My Mac in 1 Click →"
+        }</button>
+      </div>`;
+      $("#btn-inline-scan")?.addEventListener("click", () => switchSection("scan"));
+      $("#inbox-detail").innerHTML = `<div class="empty-state">${esc(t("detail_empty"))}</div>`;
       return;
     }
 
+    if (state.inboxView === "gallery") {
+      listEl.className = "gallery-grid";
+      listEl.innerHTML = state.items
+        .map((it) => {
+          const thumb = isLikelyImage(it)
+            ? `<img class="gallery-thumb" src="/api/items/${esc(it.id)}/blob" alt="${esc(it.title)}" loading="lazy">`
+            : `<div class="gallery-placeholder">${esc(it.item_kind || it.adapter)}</div>`;
+          return `<div class="gallery-card ${it.id === state.selectedItemId ? "active" : ""}" data-id="${esc(it.id)}">
+            ${thumb}
+            <div class="gallery-caption" title="${esc(it.title)}">${it.starred ? "★ " : ""}${esc(it.title)}</div>
+          </div>`;
+        })
+        .join("");
+      $$(".gallery-card", listEl).forEach((card) => {
+        card.addEventListener("click", () => selectItem(card.dataset.id));
+      });
+      return;
+    }
+
+    listEl.className = "inbox-list";
     listEl.innerHTML = state.items
       .map(
         (it) => `<div class="inbox-row ${it.id === state.selectedItemId ? "active" : ""}" data-id="${esc(it.id)}">
@@ -324,7 +853,7 @@
 
   async function selectItem(id) {
     state.selectedItemId = id;
-    $$(".inbox-row").forEach((r) => r.classList.toggle("active", r.dataset.id === id));
+    $$(".inbox-row, .gallery-card").forEach((r) => r.classList.toggle("active", r.dataset.id === id));
     const [{ item }, rel] = await Promise.all([
       api(`/api/items/${encodeURIComponent(id)}`),
       api(`/api/items/${encodeURIComponent(id)}/related`).catch(() => ({ items: [] })),
@@ -497,7 +1026,10 @@
           </select>
         </label>
         <label>Source (Folder path, URL, or command)
-          <input type="text" id="m-w-source" placeholder="~/Documents/Specs or https://example.com/feed.xml">
+          <div class="input-with-btn">
+            <input type="text" id="m-w-source" placeholder="~/Documents/Specs or https://example.com/feed.xml">
+            <button class="btn sm" type="button" id="m-w-pick">Choose…</button>
+          </div>
         </label>
         <label>Space <select id="m-w-col">${colOpts}</select></label>
         <label>Schedule
@@ -542,6 +1074,17 @@
         },
       ]
     );
+    $("#m-w-pick")?.addEventListener("click", async () => {
+      try {
+        const res = await api("/api/discover/pick-folder", { method: "POST", body: { prompt: "Select folder to watch" } });
+        if (!res.cancelled && res.path) {
+          $("#m-w-source").value = res.path;
+          if (!$("#m-w-name").value.trim()) $("#m-w-name").value = res.path.split("/").pop() || "Folder";
+        }
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
   }
 
   async function loadWatchers() {
@@ -556,9 +1099,11 @@
               <td><strong>${esc(w.name)}</strong></td>
               <td><span class="pill">${esc(w.adapter)}</span></td>
               <td class="mono">${esc(w.source)}</td>
-              <td>${esc(w.collection_name || "")}</td>
+              <td>${esc(w.collection_name || "—")}</td>
               <td>${esc(w.schedule_type || "manual")}${w.schedule_type === "interval" ? ` (${w.interval_minutes}m)` : ""}</td>
-              <td><span class="badge ${w.health === "healthy" ? "ok" : w.health === "error" ? "err" : w.enabled ? "info" : "warn"}">${esc(w.enabled ? w.health || w.last_status || "idle" : "paused")}</span></td>
+              <td><span class="badge ${w.health === "healthy" ? "ok" : w.health === "error" ? "err" : w.enabled ? "info" : "warn"}">${esc(
+              w.enabled ? w.health || w.last_status || "idle" : "paused"
+            )}</span></td>
               <td class="btn-group">
                 <button class="btn sm" data-run="${esc(w.id)}">Run</button>
                 <button class="btn sm" data-toggle="${esc(w.id)}" data-enabled="${w.enabled ? "1" : "0"}">${w.enabled ? "Pause" : "Enable"}</button>
@@ -567,7 +1112,7 @@
             </tr>`
           )
           .join("")
-      : '<tr><td colspan="7" class="empty">No watchers configured yet. Click + New Watcher to start indexing.</td></tr>';
+      : '<tr><td colspan="7" class="empty">No watchers configured yet. Use Quick Scan Wizard or + New Watcher.</td></tr>';
 
     $$("[data-run]", tbody).forEach((b) =>
       b.addEventListener("click", async () => {
@@ -582,22 +1127,15 @@
     );
     $$("[data-toggle]", tbody).forEach((b) =>
       b.addEventListener("click", async () => {
-        try {
-          const nextEnabled = b.dataset.enabled !== "1";
-          await api(`/api/watchers/${encodeURIComponent(b.dataset.toggle)}`, {
-            method: "PATCH",
-            body: { enabled: nextEnabled },
-          });
-          toast(nextEnabled ? "Watcher enabled" : "Watcher paused");
-          await loadWatchers();
-        } catch (err) {
-          toast(err.message, true);
-        }
+        const nextEnabled = b.dataset.enabled !== "1";
+        await api(`/api/watchers/${encodeURIComponent(b.dataset.toggle)}`, { method: "PATCH", body: { enabled: nextEnabled } });
+        toast(nextEnabled ? "Watcher enabled" : "Watcher paused");
+        await loadWatchers();
       })
     );
     $$("[data-del]", tbody).forEach((b) =>
       b.addEventListener("click", async () => {
-        if (!confirm("Delete this watcher?")) return;
+        if (!confirm("Delete this watcher? Existing indexed items stay in your local database.")) return;
         await api(`/api/watchers/${encodeURIComponent(b.dataset.del)}`, { method: "DELETE" });
         toast("Watcher deleted");
         await loadWatchers();
@@ -663,7 +1201,7 @@
               <td><strong>${esc(c.name)}</strong></td>
               <td>${esc(c.category)}</td>
               <td class="mono">${c.item_count ?? 0}</td>
-              <td>${(c.tags || []).map((t) => `<span class="pill">${esc(t)}</span>`).join(" ")}</td>
+              <td>${(c.tags || []).map((t) => `<span class="pill">${esc(t)}</span>`).join(" ") || "—"}</td>
               <td>${esc(c.sensitivity)}</td>
               <td class="mono">${esc(formatRulesDisplay(c.rules))}</td>
               <td><button class="btn sm" data-edit-col="${esc(c.id)}">Edit</button></td>
@@ -763,7 +1301,7 @@
               <td><span class="badge ${r.status === "success" ? "ok" : r.status === "failed" ? "err" : "warn"}">${esc(r.status)}</span></td>
               <td class="mono">${esc(fmtTime(r.started_at))}</td>
               <td class="mono">${esc(JSON.stringify(r.stats || {}))}</td>
-              <td>${esc(r.error || "")}</td>
+              <td>${esc(r.error || "—")}</td>
             </tr>`
           )
           .join("")
@@ -794,9 +1332,9 @@
     $("#sb-objects").textContent = fmtBytes(s.storage_breakdown?.objects_bytes || 0);
     $("#sb-downloads").textContent = fmtBytes(s.storage_breakdown?.downloads_bytes || 0);
     $("#sb-backups").textContent = fmtBytes(s.storage_breakdown?.backups_bytes || 0);
-    $("#setting-data-root").textContent = s.data_root || "--";
-    $("#setting-objects-dir").textContent = s.objects_dir || "--";
-    $("#setting-backups-dir").textContent = s.backups_dir || "--";
+    $("#setting-data-root").textContent = s.data_root || "—";
+    $("#setting-objects-dir").textContent = s.objects_dir || "—";
+    $("#setting-backups-dir").textContent = s.backups_dir || "—";
     $("#settings-privacy").innerHTML = (s.privacy_principles || []).map((p) => `<li>${esc(p)}</li>`).join("");
 
   }
@@ -804,20 +1342,17 @@
 
   function bindKeyboardShortcuts() {
     document.addEventListener("keydown", (ev) => {
-      if (state.section !== "inbox") return;
-      if ($("#modal")?.open) return;
+      if (state.section !== "inbox" || $("#modal")?.open) return;
       const tag = (ev.target?.tagName || "").toUpperCase();
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
       if (!state.items.length) return;
       const curIdx = state.items.findIndex((x) => x.id === state.selectedItemId);
       if (ev.key === "j") {
         ev.preventDefault();
-        const next = Math.min(state.items.length - 1, curIdx < 0 ? 0 : curIdx + 1);
-        selectItem(state.items[next].id);
+        selectItem(state.items[Math.min(state.items.length - 1, curIdx < 0 ? 0 : curIdx + 1)].id);
       } else if (ev.key === "k") {
         ev.preventDefault();
-        const prev = Math.max(0, curIdx <= 0 ? 0 : curIdx - 1);
-        selectItem(state.items[prev].id);
+        selectItem(state.items[Math.max(0, curIdx <= 0 ? 0 : curIdx - 1)].id);
       } else if (ev.key === "s" && state.selectedItemId) {
         ev.preventDefault();
         $("#btn-item-star")?.click();
@@ -830,6 +1365,27 @@
 
   function bindEvents() {
     bindKeyboardShortcuts();
+
+    // Topbar Mode & Language toggles
+    $("#mode-simple")?.addEventListener("click", () => applyMode("simple"));
+    $("#mode-expert")?.addEventListener("click", () => applyMode("expert"));
+    $("#lang-en")?.addEventListener("click", () => applyLanguage("en"));
+    $("#lang-zh")?.addEventListener("click", () => applyLanguage("zh"));
+
+    // View List / Gallery toggle
+    $("#view-list")?.addEventListener("click", () => {
+      state.inboxView = "list";
+      $("#view-list").classList.add("active");
+      $("#view-gallery").classList.remove("active");
+      renderInboxList();
+    });
+    $("#view-gallery")?.addEventListener("click", () => {
+      state.inboxView = "gallery";
+      $("#view-gallery").classList.add("active");
+      $("#view-list").classList.remove("active");
+      renderInboxList();
+    });
+
     $$(".nav-item").forEach((b) => b.addEventListener("click", () => switchSection(b.dataset.section)));
     $("#nav-toggle")?.addEventListener("click", () => {
       $("#sidebar").classList.toggle("open");
@@ -841,6 +1397,121 @@
     });
     $("#modal-close")?.addEventListener("click", () => $("#modal").close());
 
+    // Scan Wizard buttons
+    $("#btn-scan-now")?.addEventListener("click", () => loadScanWizard(true));
+    $("#btn-empty-goto-scan")?.addEventListener("click", () => switchSection("scan"));
+    $$("[data-preset-pack]").forEach((btn) =>
+      btn.addEventListener("click", () => applyStarterPack(btn.dataset.presetPack))
+    );
+    $("#btn-scan-pick-folder")?.addEventListener("click", async () => {
+      try {
+        const res = await api("/api/discover/pick-folder", { method: "POST", body: { prompt: "Select a folder to organize" } });
+        if (!res.cancelled && res.path) {
+          const custom = {
+            id: `custom:${res.path}`,
+            label: res.path.split("/").pop() || res.path,
+            description: res.path,
+            adapter: "local_dir",
+            source: res.path,
+            pro_only: false,
+          };
+          if (!state.scanData) state.scanData = { folders: [], volumes: [], cloud_drives: [], ssh_hosts: [] };
+          state.scanData.folders.unshift(custom);
+          state.scanSelected.set(`local_dir:${res.path}`, custom);
+          renderScanResults();
+          toast(`Added "${custom.label}" — click Start Organizing to index.`);
+        }
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    $("#btn-rss-sniff")?.addEventListener("click", async () => {
+      const url = $("#rss-sniff-url").value.trim();
+      if (!url) return;
+      const box = $("#rss-sniff-results");
+      box.innerHTML = '<div class="info-box">Detecting RSS/Atom feeds…</div>';
+      try {
+        const res = await api("/api/discover/rss", { method: "POST", body: { url } });
+        const feeds = res.feeds || [];
+        if (!feeds.length) {
+          box.innerHTML = `<div class="source-card">
+            <div class="source-card-body">
+              <div class="source-card-title">${esc(res.url)}</div>
+              <div class="source-card-desc">No RSS feed tag found — you can still track this page as an HTTP snapshot.</div>
+              <button type="button" class="btn sm primary mt-8" data-add-feed="${esc(res.url)}" data-feed-title="${esc(res.url)}">Track Page Snapshot</button>
+            </div>
+          </div>`;
+        } else {
+          box.innerHTML = feeds
+            .map(
+              (f) => `<div class="source-card">
+                <div class="source-card-body">
+                  <div class="source-card-title">${esc(f.title)}</div>
+                  <div class="source-card-desc mono">${esc(f.url)}</div>
+                  <button type="button" class="btn sm primary mt-8" data-add-feed="${esc(f.url)}" data-feed-title="${esc(f.title)}">Subscribe</button>
+                </div>
+              </div>`
+            )
+            .join("");
+        }
+        $$("[data-add-feed]", box).forEach((b) => {
+          b.addEventListener("click", async () => {
+            try {
+              const r = await api("/api/discover/apply", {
+                method: "POST",
+                body: { sources: [{ adapter: "http", source: b.dataset.addFeed, label: b.dataset.feedTitle }], run_now: true },
+              });
+              toast(`Subscribed & indexed +${r.added_items || 0} item(s)`);
+            } catch (err) {
+              toast(err.message, true);
+            }
+          });
+        });
+      } catch (err) {
+        box.innerHTML = `<div class="info-box">${esc(err.message)}</div>`;
+      }
+    });
+
+    $("#btn-scan-apply")?.addEventListener("click", async () => {
+      const btn = $("#btn-scan-apply");
+      btn.disabled = true;
+      try {
+        const sources = Array.from(state.scanSelected.values());
+        const res = await api("/api/discover/apply", { method: "POST", body: { sources, run_now: true } });
+        toast(`Enabled ${res.created_count + res.reused_count} source(s), indexed +${res.added_items || 0} item(s)!`);
+        state.scanSelected.clear();
+        state.scanData = null;
+        switchSection("inbox");
+      } catch (err) {
+        if (err.status !== 402) toast(err.message, true);
+        btn.disabled = false;
+      }
+    });
+
+    // Health section buttons
+    $("#btn-health-refresh")?.addEventListener("click", loadHealthSection);
+    $("#btn-quick-backup")?.addEventListener("click", async () => {
+      try {
+        const res = await api("/api/backups", { method: "POST", body: { collection_id: "all" } });
+        toast(`Verified local backup created (${res.status})`);
+        loadHealthSection();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    // Pick backup folder button
+    $("#btn-pick-backup-dir")?.addEventListener("click", async () => {
+      try {
+        const res = await api("/api/discover/pick-folder", { method: "POST", body: { prompt: "Select backup destination folder" } });
+        if (!res.cancelled && res.path) $("#backup-target").value = res.path;
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    // Core Inbox / Watchers / Spaces / Backups / Settings events
     $("#btn-overview-note")?.addEventListener("click", openQuickNoteModal);
     $("#btn-new-note")?.addEventListener("click", openQuickNoteModal);
     $("#btn-quick-watcher")?.addEventListener("click", openNewWatcherModal);
@@ -895,8 +1566,8 @@
     $("#btn-bulk-star")?.addEventListener("click", () => bulkDo("star", true));
     $("#btn-bulk-archive")?.addEventListener("click", () => bulkDo("archive", true));
     $("#btn-bulk-tag")?.addEventListener("click", () => {
-      const t = prompt("Tag to add:");
-      if (t && t.trim()) bulkDo("add_tag", t.trim());
+      const tag = prompt("Tag to add:");
+      if (tag && tag.trim()) bulkDo("add_tag", tag.trim());
     });
     $("#btn-bulk-clear")?.addEventListener("click", () => {
       state.selectedIds.clear();
@@ -1018,10 +1689,17 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     bindEvents();
+    applyLanguage(state.lang);
     try {
       await initSession();
+      const ov = await api("/api/overview");
+      updateDiskWidgets(ov.disk);
       await loadCollectionsSelects();
-      await loadOverview();
+      applyMode(state.uiMode);
+      // First-time Simple Mode UX: if nothing indexed yet, jump directly to Scan & Connect!
+      if (state.uiMode === "simple" && Number(ov.items || 0) === 0 && Number(ov.watchers || 0) === 0) {
+        switchSection("scan");
+      }
     } catch (err) {
       toast(err.message, true);
     }

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-ui-mode="simple">
   <header class="topbar" role="banner">
     <div class="topbar-brand">
       <button id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
@@ -17,10 +17,22 @@
       <span class="logo">DingWatch</span>
       <span class="pill subtle" id="edition-pill">Local-First</span>
     </div>
+
+    <div class="topbar-controls">
+      <div class="segmented" role="group" aria-label="Interface Mode">
+        <button type="button" class="seg-btn active" id="mode-simple" data-mode="simple" data-i18n="mode_simple">Simple</button>
+        <button type="button" class="seg-btn" id="mode-expert" data-mode="expert" data-i18n="mode_expert">Expert</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Language">
+        <button type="button" class="seg-btn active" id="lang-en" data-lang="en">EN</button>
+        <button type="button" class="seg-btn" id="lang-zh" data-lang="zh">中文</button>
+      </div>
+    </div>
+
     <div class="topbar-status">
       <span class="badge" id="service-badge">Checking…</span>
       <span class="disk-mini" aria-live="polite">
-        <span class="disk-label">Disk</span>
+        <span class="disk-label" data-i18n="disk_label">Disk</span>
         <span class="disk-bar"><span id="disk-fill"></span></span>
         <span class="disk-text" id="disk-text">--</span>
       </span>
@@ -29,16 +41,27 @@
 
   <aside class="sidebar" id="sidebar" role="navigation" aria-label="Primary Navigation">
     <nav>
-      <ul class="nav-list">
-        <li class="nav-group-label">Workspace</li>
-        <li><button class="nav-item active" data-section="overview">Overview</button></li>
-        <li><button class="nav-item" data-section="inbox">Inbox &amp; Search</button></li>
-        <li class="nav-group-label">Sources &amp; Storage</li>
-        <li><button class="nav-item" data-section="watchers">Watchers</button></li>
-        <li><button class="nav-item" data-section="collections">Spaces</button></li>
-        <li><button class="nav-item" data-section="backups">Backups</button></li>
-        <li><button class="nav-item" data-section="runs">Run Logs</button></li>
-        <li><button class="nav-item" data-section="settings">Settings &amp; MCP</button></li>
+      <!-- Simple Mode Navigation (3 plain-language entries) -->
+      <ul class="nav-list simple-only">
+        <li class="nav-group-label" data-i18n="nav_simple_group">Quick Workspace</li>
+        <li><button class="nav-item active" data-section="inbox" data-i18n="nav_simple_search">Search &amp; Files</button></li>
+        <li><button class="nav-item" data-section="scan" data-i18n="nav_simple_scan">Scan &amp; Connect</button></li>
+        <li><button class="nav-item" data-section="health" data-i18n="nav_simple_health">Health, AI &amp; Backup</button></li>
+      </ul>
+
+      <!-- Expert Mode Navigation (Full 7-module power workbench) -->
+      <ul class="nav-list expert-only">
+        <li class="nav-group-label" data-i18n="nav_workspace">Workspace</li>
+        <li><button class="nav-item" data-section="overview" data-i18n="nav_overview">Overview</button></li>
+        <li><button class="nav-item" data-section="inbox" data-i18n="nav_inbox">Inbox &amp; Search</button></li>
+        <li><button class="nav-item" data-section="scan" data-i18n="nav_quick_scan">Quick Scan Wizard</button></li>
+        <li class="nav-group-label" data-i18n="nav_sources">Sources &amp; Storage</li>
+        <li><button class="nav-item" data-section="watchers" data-i18n="nav_watchers">Watchers</button></li>
+        <li><button class="nav-item" data-section="collections" data-i18n="nav_spaces">Spaces</button></li>
+        <li><button class="nav-item" data-section="backups" data-i18n="nav_backups">Backups</button></li>
+        <li><button class="nav-item" data-section="runs" data-i18n="nav_runs">Run Logs</button></li>
+        <li><button class="nav-item" data-section="health" data-i18n="nav_health_doctor">Health &amp; Storage Doctor</button></li>
+        <li><button class="nav-item" data-section="settings" data-i18n="nav_settings">Settings &amp; MCP</button></li>
       </ul>
     </nav>
     <div class="sidebar-foot">
@@ -49,31 +72,154 @@
   <main class="main" id="main" role="main">
     <div class="overlay" id="overlay" aria-hidden="true"></div>
 
-    <!-- OVERVIEW -->
-    <section id="section-overview" class="section active">
+    <!-- SIMPLE: SCAN & CONNECT WIZARD (Also accessible from Expert mode) -->
+    <section id="section-scan" class="section">
       <div class="section-header">
         <div>
-          <h1>Overview</h1>
-          <p class="subtitle">Local-first indexing across folders, SMB shares, Apple Mail, HTTP/RSS snapshots, Vision OCR, and stdio MCP.</p>
+          <h1 data-i18n="scan_title">Scan &amp; Connect Sources</h1>
+          <p class="subtitle" data-i18n="scan_subtitle">No paths to type — scan your Mac, check the boxes you want, and start searching locally in seconds.</p>
         </div>
         <div class="btn-group">
-          <button class="btn" id="btn-overview-note">+ Quick Note</button>
-          <button class="btn primary" id="btn-quick-watcher">+ New Watcher</button>
+          <button class="btn" type="button" id="btn-scan-pick-folder" data-i18n="btn_pick_folder">+ Pick Folder (Finder)…</button>
+          <button class="btn primary" type="button" id="btn-scan-now" data-i18n="btn_scan_mac">Scan My Mac</button>
         </div>
       </div>
 
-      <div class="cards-grid">
-        <div class="card stat-card"><div class="stat-title">Watchers</div><div class="stat-value" id="stat-watchers">--</div></div>
-        <div class="card stat-card"><div class="stat-title">Spaces</div><div class="stat-value" id="stat-collections">--</div></div>
-        <div class="card stat-card"><div class="stat-title">Indexed Items</div><div class="stat-value" id="stat-items">--</div></div>
-        <div class="card stat-card"><div class="stat-title">Starred</div><div class="stat-value" id="stat-starred">--</div></div>
-        <div class="card stat-card"><div class="stat-title">Local Storage</div><div class="stat-value" id="stat-bytes">--</div></div>
-        <div class="card stat-card"><div class="stat-title">Verified Backups</div><div class="stat-value" id="stat-backups">--</div></div>
+      <!-- Quick Role Presets -->
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="presets_heading">1-Click Starter Packs</h2>
+          <span class="hint" data-i18n="presets_hint">Pick a scenario to auto-check recommended folders below</span>
+        </div>
+        <div class="three-col">
+          <button type="button" class="preset-card" data-preset-pack="office">
+            <div class="preset-title" data-i18n="preset_office_title">Office &amp; Receipts</div>
+            <div class="preset-desc" data-i18n="preset_office_desc">Documents + Downloads + Apple Mail for quotes, PDFs, and invoices.</div>
+          </button>
+          <button type="button" class="preset-card" data-preset-pack="dev">
+            <div class="preset-title" data-i18n="preset_dev_title">Developer Docs</div>
+            <div class="preset-desc" data-i18n="preset_dev_desc">Documents + Desktop + local notes, ready for Claude Code &amp; Cursor MCP.</div>
+          </button>
+          <button type="button" class="preset-card" data-preset-pack="personal">
+            <div class="preset-title" data-i18n="preset_personal_title">Personal Archive</div>
+            <div class="preset-desc" data-i18n="preset_personal_desc">Desktop screenshots + iCloud Drive + Downloads with Vision OCR.</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Discovered Folders, Volumes & Apple Mail -->
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="scan_folders_heading">My Mac Folders &amp; Apple Mail</h2>
+          <span class="badge ok" data-i18n="scan_safe_badge">Protected paths (.ssh / .env) auto-skipped</span>
+        </div>
+        <div id="scan-folders-grid" class="source-grid">
+          <div class="empty-state" data-i18n="scan_prompt">Click "Scan My Mac" to detect local folders, drives, and Apple Mail.</div>
+        </div>
+      </div>
+
+      <!-- Pro: Cloud Drives & SSH Hosts -->
+
+      <!-- Website / RSS Auto-Sniffer -->
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="rss_heading">Follow Any Website or Blog (Auto-Detect RSS)</h2>
+        </div>
+        <p class="hint" data-i18n="rss_hint">Paste any website homepage or blog URL — DingWatch automatically discovers its RSS/Atom feed.</p>
+        <div class="input-with-btn mt-12">
+          <input type="text" id="rss-sniff-url" autocomplete="off" placeholder="https://blog.example.com">
+          <button class="btn" type="button" id="btn-rss-sniff" data-i18n="btn_detect_rss">Detect Feed</button>
+        </div>
+        <div id="rss-sniff-results" class="source-grid mt-12"></div>
+      </div>
+
+      <div class="scan-footer">
+        <span class="hint" id="scan-selected-count">0 source(s) selected</span>
+        <div class="btn-group">
+          <button class="btn primary" type="button" id="btn-scan-apply" disabled data-i18n="btn_start_organizing">Start Organizing Selected Sources</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMPLE: HEALTH, AI CONNECT & STORAGE DOCTOR -->
+    <section id="section-health" class="section">
+      <div class="section-header">
+        <div>
+          <h1 data-i18n="health_title">Health, AI &amp; Backup</h1>
+          <p class="subtitle" data-i18n="health_subtitle">1-click Mac health check, automatic AI assistant connection, read-only duplicate finder, and safe local backups.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn" type="button" id="btn-health-refresh" data-i18n="btn_recheck">Run Health Check</button>
+          <button class="btn primary" type="button" id="btn-quick-backup" data-i18n="btn_quick_backup">Backup Now</button>
+        </div>
       </div>
 
       <div class="two-col">
         <div class="card">
-          <h2>Disk Safety Guard</h2>
+          <div class="card-head">
+            <h2 data-i18n="health_checks_heading">System Health Check</h2>
+          </div>
+          <div id="health-checks-list" class="health-list">
+            <div class="empty-state">Checking…</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="ai_connect_heading">1-Click Connect AI Assistants (MCP)</h2>
+            <span class="badge ok">Zero-Dep Stdio</span>
+          </div>
+          <p class="hint" data-i18n="ai_connect_hint">Automatically backs up your existing config (.dingwatch.bak) before connecting. Zero cloud uploads.</p>
+          <div id="ai-clients-list" class="health-list mt-12">
+            <div class="empty-state">Scanning installed AI apps…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="storage_doctor_heading">Storage Doctor — Duplicates &amp; Large Files</h2>
+          <span class="badge info" data-i18n="storage_readonly_badge">Read-Only · Never Auto-Deletes</span>
+        </div>
+        <p class="hint" id="storage-doctor-summary" data-i18n="storage_doctor_hint">Exact SHA-256 duplicates and largest indexed files on your Mac. Click "Reveal in Finder" to inspect or move safely.</p>
+        <div class="two-col mt-12">
+          <div>
+            <h3 data-i18n="dup_files_heading">Exact Duplicate Files (SHA-256)</h3>
+            <div id="dup-groups-list" class="health-list"></div>
+          </div>
+          <div>
+            <h3 data-i18n="large_files_heading">Largest Indexed Files</h3>
+            <div id="large-files-list" class="health-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERVIEW (Expert Mode) -->
+    <section id="section-overview" class="section">
+      <div class="section-header">
+        <div>
+          <h1 data-i18n="overview_title">Overview</h1>
+          <p class="subtitle" data-i18n="overview_subtitle">Local-first indexing across folders, SMB shares, Apple Mail, HTTP/RSS snapshots, Vision OCR, and stdio MCP.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="btn-overview-note" data-i18n="btn_quick_note">+ Quick Note</button>
+          <button class="btn primary" id="btn-quick-watcher" data-i18n="btn_new_watcher">+ New Watcher</button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card stat-card"><div class="stat-title" data-i18n="stat_watchers">Watchers</div><div class="stat-value" id="stat-watchers">--</div></div>
+        <div class="card stat-card"><div class="stat-title" data-i18n="stat_spaces">Spaces</div><div class="stat-value" id="stat-collections">--</div></div>
+        <div class="card stat-card"><div class="stat-title" data-i18n="stat_items">Indexed Items</div><div class="stat-value" id="stat-items">--</div></div>
+        <div class="card stat-card"><div class="stat-title" data-i18n="stat_starred">Starred</div><div class="stat-value" id="stat-starred">--</div></div>
+        <div class="card stat-card"><div class="stat-title" data-i18n="stat_storage">Local Storage</div><div class="stat-value" id="stat-bytes">--</div></div>
+        <div class="card stat-card"><div class="stat-title" data-i18n="stat_backups">Verified Backups</div><div class="stat-value" id="stat-backups">--</div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2 data-i18n="disk_guard_heading">Disk Safety Guard</h2>
           <div class="disk-panel">
             <div class="disk-row">
               <span class="badge" id="disk-level">--</span>
@@ -88,13 +234,13 @@
           </div>
         </div>
         <div class="card">
-          <h2>Indexed Sources</h2>
+          <h2 data-i18n="indexed_sources_heading">Indexed Sources</h2>
           <div id="adapter-breakdown" class="pill-wrap"></div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Recent Runs</h2>
+        <h2 data-i18n="recent_runs_heading">Recent Runs</h2>
         <div class="table-wrap">
           <table class="data-table" id="overview-runs">
             <thead><tr><th>Type</th><th>Status</th><th>Started</th><th>Stats</th><th>Error</th></tr></thead>
@@ -104,51 +250,51 @@
       </div>
     </section>
 
-    <!-- INBOX & SEARCH -->
-    <section id="section-inbox" class="section">
+    <!-- INBOX & SEARCH (Shared by Simple & Expert Mode!) -->
+    <section id="section-inbox" class="section active">
       <div class="section-header">
         <div>
-          <h1>Inbox &amp; Search</h1>
-          <p class="subtitle">SQLite FTS5 full-text search · Drag PDF, Office, or images for instant on-device Vision OCR · Shortcuts: j/k navigate, s star, e archive.</p>
+          <h1 data-i18n="inbox_title">Search &amp; Files</h1>
+          <p class="subtitle" data-i18n="inbox_subtitle">Instant local search across folders, Apple Mail, screenshots (Vision OCR), PDFs, and notes.</p>
         </div>
         <div class="btn-group">
-          <button class="btn primary" id="btn-new-note">+ Quick Note</button>
-          <button class="btn" id="btn-upload-file">+ Upload File</button>
+          <button class="btn primary" id="btn-new-note" data-i18n="btn_quick_note">+ Quick Note</button>
+          <button class="btn" id="btn-upload-file" data-i18n="btn_upload_file">+ Upload File</button>
           <input type="file" id="inbox-file-input" multiple hidden>
-          <button class="btn" id="btn-export-md">Export MD</button>
-          <button class="btn" id="btn-export-csv">CSV</button>
-          <button class="btn" id="btn-export-json">JSON</button>
+          <button class="btn expert-only" id="btn-export-md">Export MD</button>
+          <button class="btn expert-only" id="btn-export-csv">CSV</button>
+          <button class="btn expert-only" id="btn-export-json">JSON</button>
         </div>
       </div>
 
-      <div class="smart-tabs" id="smart-tabs">
-        <button class="chip active" data-preset="all">All Active</button>
-        <button class="chip" data-preset="today">Today</button>
-        <button class="chip" data-preset="starred">Starred ★</button>
-        <button class="chip" data-preset="email">Apple Mail</button>
-        <button class="chip" data-preset="file">Files</button>
-        <button class="chip" data-preset="http">Web / RSS</button>
-        <button class="chip" data-preset="note">Notes</button>
-        <button class="chip" data-preset="archived">Archived</button>
-      </div>
-
-      <div class="card filters">
-        <label class="grow">Full-Text Search (FTS5)
-          <input type="search" id="inbox-query" placeholder="Search titles, body text, OCR text, authors, tags, or notes…">
-        </label>
-        <label>Space
-          <select id="inbox-collection"><option value="">All Spaces</option></select>
-        </label>
-        <label>Source
-          <select id="inbox-adapter">
+      <div class="card">
+        <div class="hero-search-bar">
+          <input type="search" id="inbox-query" class="hero-search-input" placeholder="Search any file, email, screenshot OCR text, or note…">
+          <select id="inbox-collection" class="expert-only"><option value="">All Spaces</option></select>
+          <select id="inbox-adapter" class="expert-only">
             <option value="">All Sources</option>
             <option value="local_dir">Local Folder / SMB</option>
             <option value="mail_emlx">Apple Mail (.emlx)</option>
             <option value="http">HTTP / RSS Snapshot</option>
             <option value="command">Command Probe / Notes</option>
           </select>
-        </label>
-        <button class="btn primary" id="btn-inbox-search">Search</button>
+          <button class="btn primary" id="btn-inbox-search" data-i18n="btn_search">Search</button>
+          <div class="segmented" role="group" aria-label="View layout">
+            <button type="button" class="seg-btn active" id="view-list" data-view="list" data-i18n="view_list">List</button>
+            <button type="button" class="seg-btn" id="view-gallery" data-view="gallery" data-i18n="view_gallery">Gallery</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="smart-tabs" id="smart-tabs">
+        <button class="chip active" data-preset="all" data-i18n="chip_all">All</button>
+        <button class="chip" data-preset="today" data-i18n="chip_today">Today</button>
+        <button class="chip" data-preset="starred" data-i18n="chip_starred">Starred ★</button>
+        <button class="chip" data-preset="file" data-i18n="chip_files">Files</button>
+        <button class="chip" data-preset="email" data-i18n="chip_mail">Apple Mail</button>
+        <button class="chip" data-preset="http" data-i18n="chip_web">Web / RSS</button>
+        <button class="chip" data-preset="note" data-i18n="chip_notes">Notes</button>
+        <button class="chip expert-only" data-preset="archived" data-i18n="chip_archived">Archived</button>
       </div>
 
       <div class="bulk-bar" id="bulk-bar" hidden>
@@ -161,34 +307,35 @@
         </div>
       </div>
 
-      <div id="inbox-dropzone" class="dropzone">Drop PDF, DOCX, XLSX, PNG, JPG, or TXT files here for local indexing &amp; on-device Vision OCR</div>
+      <div id="inbox-dropzone" class="dropzone" data-i18n="dropzone_hint">Drop PDF, DOCX, XLSX, PNG, JPG, or TXT files here for instant local indexing &amp; on-device Vision OCR</div>
 
       <div class="inbox-split">
         <div class="card inbox-list-card">
           <div class="list-meta-row">
             <label class="checkbox-inline"><input type="checkbox" id="inbox-select-all"> <span id="inbox-count">0 items</span></label>
+            <button type="button" class="btn sm simple-only" id="btn-empty-goto-scan" data-i18n="btn_add_sources">+ Add Folders / Mail</button>
           </div>
           <div id="inbox-list" class="inbox-list"></div>
           <div class="list-footer" id="inbox-pager" hidden>
-            <button class="btn sm" type="button" id="btn-inbox-more">Load More</button>
+            <button class="btn sm" type="button" id="btn-inbox-more" data-i18n="btn_load_more">Load More</button>
           </div>
         </div>
         <div class="card inbox-detail-card" id="inbox-detail">
-          <div class="empty-state">Select an item on the left to read full content, run Vision OCR, or add notes.</div>
+          <div class="empty-state" data-i18n="detail_empty">Select an item on the left to read full content, run Vision OCR, or add notes.</div>
         </div>
       </div>
     </section>
 
-    <!-- WATCHERS -->
+    <!-- WATCHERS (Expert Mode) -->
     <section id="section-watchers" class="section">
       <div class="section-header">
         <div>
-          <h1>Watchers</h1>
-          <p class="subtitle">Manage incremental collectors across local folders, SMB shares, Apple Mail, HTTP/RSS endpoints, and command probes.</p>
+          <h1 data-i18n="watchers_title">Watchers</h1>
+          <p class="subtitle" data-i18n="watchers_subtitle">Manage incremental collectors across local folders, SMB shares, Apple Mail, HTTP/RSS endpoints, and command probes.</p>
         </div>
         <div class="btn-group">
-          <button class="btn" id="btn-run-all-watchers">Run All Enabled</button>
-          <button class="btn primary" id="btn-new-watcher">+ New Watcher</button>
+          <button class="btn" id="btn-run-all-watchers" data-i18n="btn_run_all">Run All Enabled</button>
+          <button class="btn primary" id="btn-new-watcher" data-i18n="btn_new_watcher">+ New Watcher</button>
         </div>
       </div>
       <div class="card">
@@ -203,14 +350,14 @@
       </div>
     </section>
 
-    <!-- SPACES -->
+    <!-- SPACES (Expert Mode) -->
     <section id="section-collections" class="section">
       <div class="section-header">
         <div>
-          <h1>Spaces</h1>
-          <p class="subtitle">Group watchers by project or topic with automatic pattern=tag rules and retention policies.</p>
+          <h1 data-i18n="spaces_title">Spaces</h1>
+          <p class="subtitle" data-i18n="spaces_subtitle">Group watchers by project or topic with automatic pattern=tag rules and retention policies.</p>
         </div>
-        <button class="btn primary" id="btn-new-collection">+ New Space</button>
+        <button class="btn primary" id="btn-new-collection" data-i18n="btn_new_space">+ New Space</button>
       </div>
       <div class="card">
         <div class="table-wrap">
@@ -224,12 +371,12 @@
       </div>
     </section>
 
-    <!-- BACKUPS -->
+    <!-- BACKUPS (Expert Mode) -->
     <section id="section-backups" class="section">
       <div class="section-header">
         <div>
-          <h1>Backups &amp; Restore</h1>
-          <p class="subtitle">Atomic snapshots verified file-by-file with SHA-256 manifests and safe offline restore.</p>
+          <h1 data-i18n="backups_title">Backups &amp; Restore</h1>
+          <p class="subtitle" data-i18n="backups_subtitle">Atomic snapshots verified file-by-file with SHA-256 manifests and safe offline restore.</p>
         </div>
       </div>
       <div class="two-col">
@@ -240,7 +387,10 @@
               <select id="backup-collection" required><option value="all">All Spaces</option></select>
             </label>
             <label>Target Directory (optional)
-              <input type="text" id="backup-target" autocomplete="off" placeholder="~/Library/Application Support/DingWatch/backups">
+              <div class="input-with-btn">
+                <input type="text" id="backup-target" autocomplete="off" placeholder="~/Library/Application Support/DingWatch/backups">
+                <button class="btn sm" type="button" id="btn-pick-backup-dir">Choose…</button>
+              </div>
             </label>
             <label class="checkbox"><input type="checkbox" id="backup-confirm"> Confirm writes over 1 GiB</label>
             <button class="btn primary" type="submit">Create Backup</button>
@@ -276,9 +426,9 @@
       </div>
     </section>
 
-    <!-- RUN LOGS -->
+    <!-- RUN LOGS (Expert Mode) -->
     <section id="section-runs" class="section">
-      <div class="section-header"><h1>Run Logs</h1></div>
+      <div class="section-header"><h1 data-i18n="runs_title">Run Logs</h1></div>
       <div class="card">
         <div class="table-wrap">
           <table class="data-table" id="runs-table">
@@ -289,12 +439,12 @@
       </div>
     </section>
 
-    <!-- SETTINGS & MCP -->
+    <!-- SETTINGS & MCP (Expert Mode) -->
     <section id="section-settings" class="section">
       <div class="section-header">
         <div>
-          <h1>Settings &amp; MCP</h1>
-          <p class="subtitle">Local storage health, offline license status, security guarantees, and zero-dependency stdio MCP setup.</p>
+          <h1 data-i18n="settings_title">Settings &amp; MCP</h1>
+          <p class="subtitle" data-i18n="settings_subtitle">Local storage health, offline license status, security guarantees, and zero-dependency stdio MCP setup.</p>
         </div>
         <button class="btn" id="btn-settings-refresh" type="button">Refresh Status</button>
       </div>
@@ -336,7 +486,7 @@
             <h2>AI Agent Stdio MCP Setup</h2>
             <button class="btn sm" type="button" id="btn-copy-mcp">Copy JSON</button>
           </div>
-          <p class="hint">Add DingWatch to Claude Code, Cursor, Codex, or Gemini CLI (pure Python stdlib, zero pip dependencies):</p>
+          <p class="hint">Add DingWatch to Claude Code, Cursor, Codex, or Gemini CLI (or use 1-Click Connect in Health &amp; AI):</p>
           <pre class="code-block" id="mcp-config-snippet">{
   "mcpServers": {
     "dingwatch": {

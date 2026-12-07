@@ -6,9 +6,11 @@ Index scattered **local folders / SMB shares**, **Apple Mail (`.emlx`/`.eml`) ar
 
 > **Local-first by design.** Zero Electron bloat, zero cloud sync, zero telemetry, strictly `127.0.0.1`, pure Python 3.9+ standard library + native macOS Swift/Vision.
 >
-> **中文简介**：面向开发者与知识工作者的本地优先多源信息枢纽。把本机文件夹/SMB、Apple Mail 邮件、网页/RSS 快照、PDF/Office 与图片端侧 Vision OCR 统一索引到本机 SQLite FTS5，并内置零依赖 stdio MCP 供 Claude Code / Cursor / Codex 安全检索。
+> **Dual-Mode UX (`Simple` + `Expert`) & Instant `EN` / `中文` Toggle**: Non-technical users can click **Scan My Mac** to check boxes (local folders, SMB drives, Apple Mail, RSS auto-detect), run a **1-click Health Check & Read-Only Storage Doctor**, or connect **Claude Desktop / Claude Code / Cursor / Windsurf** with one click (auto `.dingwatch.bak` backup). Switch to **Expert Mode** anytime for the full 7-module power workbench.
 >
-> Studio Hub: [dingkit.dev](https://dingkit.dev) · Sibling Tool: [DingCode](https://github.com/hoverwr-bit/DingCode) · License: MIT (Community) · Version: `v1.0.0`
+> **中文简介**：面向开发者与普通用户的本地优先多源信息枢纽（提供「傻瓜版 / 专业版」一键切换与中英文双语界面）。支持「扫描本机 → 勾选导入」文件夹/SMB、Apple Mail、RSS 自动嗅探、端侧 Vision OCR（含菜单栏 `⌘⇧S` 截图入库）、只读重复文件体检与一键接入 Claude/Cursor MCP。
+>
+> Studio Hub: [dingkit.dev](https://dingkit.dev) · Sibling Tool: [DingCode](https://github.com/hoverwr-bit/DingCode) · License: MIT (Community) · Version: `v1.1.0`
 
 ---
 
