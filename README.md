@@ -6,11 +6,11 @@ Index scattered **local folders / SMB shares**, **Apple Mail (`.emlx`/`.eml`) ar
 
 > **Local-first by design.** Zero Electron bloat, zero cloud sync, zero telemetry, strictly `127.0.0.1`, pure Python 3.9+ standard library + native macOS Swift/Vision.
 >
-> **Dual-Mode UX (`Simple` + `Expert`) & Instant `EN` / `中文` Toggle**: Non-technical users can click **Scan My Mac** to check boxes (local folders, SMB drives, Apple Mail, RSS auto-detect), run a **1-click Health Check & Read-Only Storage Doctor**, or connect **Claude Desktop / Claude Code / Cursor / Windsurf** with one click (auto `.dingwatch.bak` backup). Switch to **Expert Mode** anytime for the full 7-module power workbench.
+> **Dual-Mode UX (`Simple` + `Expert`), Native macOS Desktop Window (`WKWebView`), & Instant `EN` / `中文` Toggle**: Open DingWatch as a lightweight native macOS desktop window (zero Electron) or in your browser. Click **Scan My Mac** to check boxes (local folders, SMB drives, Apple Mail, RSS auto-detect), run the **Read-Only External Intrusion & Exposure Watch**, organize messy Desktop/Downloads with **Dry-Run Preview + 1-Click Undo**, or connect **Claude Desktop / Claude Code / Cursor / Windsurf** in one click.
 >
-> **中文简介**：面向开发者与普通用户的本地优先多源信息枢纽（提供「傻瓜版 / 专业版」一键切换与中英文双语界面）。支持「扫描本机 → 勾选导入」文件夹/SMB、Apple Mail、RSS 自动嗅探、端侧 Vision OCR（含菜单栏 `⌘⇧S` 截图入库）、只读重复文件体检与一键接入 Claude/Cursor MCP。
+> **中文简介**：面向开发者与普通用户的本地优先多源信息枢纽（提供独立 macOS 原生 `WKWebView` 桌面窗口、「极简模式 / 专业模式」一键切换与中英文双语界面）。支持「扫描本机 → 勾选导入」文件夹/SMB、Apple Mail、RSS 自动嗅探、端侧 Vision OCR（含菜单栏 `⌘⇧S` 截图入库）、**只读外部侵入风险守卫（基线变动告警）**、桌面/下载干跑整理一键撤回与一键接入 Claude/Cursor MCP。
 >
-> Studio Hub: [dingkit.dev](https://dingkit.dev) · Sibling Tool: [DingCode](https://github.com/hoverwr-bit/DingCode) · License: MIT (Community) · Version: `v1.1.0`
+> Studio Hub: [dingkit.dev](https://dingkit.dev) · Sibling Tool: [DingCode](https://github.com/hoverwr-bit/DingCode) · License: MIT (Simple Core) · Version: `v1.2.0`
 
 ---
 
@@ -79,26 +79,27 @@ python3 -m dingwatch.cli backup                      # Create SHA-256 verified s
 
 ---
 
-## Editions (MIT Open Core + Offline One-Time Pro)
+## 3-Level Editions (Starter · Pro · Team)
 
-| Feature | Community (MIT) | Pro (One-Time · Offline Ed25519) |
-|---|:---:|:---:|
-| Local Folder / SMB (`local_dir`) + Office (`.docx`/`.xlsx`/`.pptx`) parsing | ✅ | ✅ |
-| Apple Mail (`.emlx`/`.eml`) MIME & attachment extractor (`mail_emlx`) | ✅ | ✅ |
-| Safe HTTP/HTTPS / API / RSS snapshots with SSRF & credential guard (`http`) | ✅ | ✅ |
-| No-shell local command probes (`command`) | ✅ | ✅ |
-| SQLite WAL + FTS5 + CJK/trigram search, curation, MD/CSV/JSON export | ✅ | ✅ |
-| On-device Apple Vision OCR + PDFKit extraction (`ocr.py` / `ocr_helper.swift`) | ✅ | ✅ |
-| Zero-dependency stdio MCP server (`dingwatch mcp`) + CLI + WebUI | ✅ | ✅ |
-| Atomic SHA-256 verified local snapshot backups & safe offline restore | ✅ | ✅ |
-| Apple-notarized Universal macOS menu-bar `.app` (clipboard clip, launch-at-login) | — | ✅ |
-| Crash-safe SQLite-backed background Async OCR Queue (`ocr_queue.py`) | — | ✅ |
-| Saved Smart Views (`/api/views`) | — | ✅ |
-| Offline structured Markdown digests & local-only LLM bridge (Ollama / LAN) | — | ✅ |
-| AES-256 password-encrypted `.dwbak` backup archives | — | ✅ |
-| SSH/rsync Remote Vault Offload with SHA-256 verified local prune & on-demand fetch | — | ✅ |
+| Feature | Level 1 · Starter (Free / MIT) | Level 2 · Pro (Personal) | Level 3 · Team (Studio) |
+|---|:---:|:---:|:---:|
+| Local Folder / SMB (`local_dir`) + Office (`.docx`/`.xlsx`/`.pptx`) parsing | ✅ | ✅ | ✅ |
+| Apple Mail (`.emlx`/`.eml`) MIME & attachment extractor (`mail_emlx`) | ✅ | ✅ | ✅ |
+| Safe HTTP/HTTPS / RSS auto-sniffer with SSRF & credential guard (`http`) | ✅ | ✅ | ✅ |
+| SQLite WAL + FTS5 + CJK/trigram search, Gallery View & MD/CSV/JSON export | ✅ | ✅ | ✅ |
+| On-device Apple Vision OCR + PDFKit extraction (`ocr.py` / `ocr_helper.swift`) | ✅ | ✅ | ✅ |
+| 1-Click AI MCP Installer (`Claude` / `Cursor` / `Windsurf`) & stdio MCP | ✅ | ✅ | ✅ |
+| Read-Only Storage Doctor + Basic Desktop/Downloads Dry-Run Organizer & Undo | ✅ | ✅ | ✅ |
+| Read-Only External Intrusion & Exposure Watch (Remote Access, External Ports, macOS Shields) | ✅ (3-point) | ✅ (6-point + Drift) | ✅ (+ Team Audit) |
+| Atomic SHA-256 verified local snapshot backups & safe offline restore | ✅ | ✅ | ✅ |
+| Apple-notarized Universal macOS Native Desktop Window (`WKWebView` + `⌘⇧S` Screenshot OCR) | — | ✅ | ✅ |
+| Cloud Drive Discovery + OCR-Smart Invoice/Contract Filing (`smart_filing_ocr`) | — | ✅ | ✅ |
+| Crash-safe Async OCR Queue, Saved Views, Local LLM Digest & Encrypted `.dwbak` | — | ✅ | ✅ |
+| SSH/rsync Remote Vault Offload with SHA-256 verified prune & on-demand fetch | — | ✅ | ✅ |
+| Shared Team Space & Auto-Tag Rule Policy Export/Import (`/api/team/policy-*`) | — | — | ✅ |
+| Compliance Backup & Filing Undo Audit Report (`/api/team/audit-report`) | — | — | ✅ |
 
-Pro keys (`DW2.*`) and DingKit Bundle keys (`DK2.*`) are verified **100% offline with Ed25519** — zero activation servers, zero telemetry.
+Pro/Team keys (`DW2.*`) and DingKit Bundle keys (`DK2.*`) are verified **100% offline with Ed25519** — zero activation servers, zero telemetry.
 
 ---
 

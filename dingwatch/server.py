@@ -38,6 +38,17 @@ from .discover import (
     scan_local_sources,
     sniff_rss_feeds,
 )
+from .organizer import (
+    apply_smart_filing,
+    list_filing_history,
+    plan_smart_filing,
+    undo_filing_batch,
+)
+from .security_watch import (
+    list_security_history,
+    open_macos_setting,
+    scan_intrusion_risks,
+)
 from .ocr import extract_image_text, extract_pdf_text, find_ocr_binary, is_image_filename, ocr_stored_item
 from .router import Router
 from .store import AppError, AppStore, atomic_json, disk_info, now_iso, path_within, resolve_path
@@ -101,6 +112,7 @@ class DingWatchApp:
                     "version": __version__,
                     "edition": ed_info["edition"],
                     "features": ed_info["features"],
+                    "tiers": ed_info["tiers"],
                     "pro_build": pro_build,
                     "im_enabled": im_enabled,
                     "decisions_enabled": decisions_enabled,
@@ -159,6 +171,64 @@ class DingWatchApp:
         def _get_storage_insights(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
             h._json(200, analyze_storage_insights(self.store))
 
+        @r.post("/api/organize/plan")
+        def _post_organize_plan(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            want_ocr = bool(body.get("use_ocr_hints", True))
+            ocr_locked = False
+            if want_ocr and edition.ENFORCE_PRO_LICENSE and not edition.enabled("smart_filing_ocr", data_dir=self.store.root):
+                if body.get("require_ocr_hints"):
+                    edition.require("smart_filing_ocr", data_dir=self.store.root)
+                want_ocr = False
+                ocr_locked = True
+            res = plan_smart_filing(
+                self.store,
+                sources=body.get("sources") or None,
+                dest_root=str(body.get("dest_root") or ""),
+                min_age_minutes=int(body.get("min_age_minutes", 10)),
+                use_ocr_hints=want_ocr,
+                include_other=bool(body.get("include_other", False)),
+            )
+            res["ocr_hints_pro_locked"] = ocr_locked
+            h._json(200, res)
+
+        @r.post("/api/organize/apply")
+        def _post_organize_apply(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            res = apply_smart_filing(
+                self.store,
+                body.get("moves") or [],
+                dest_root=str(body.get("dest_root") or ""),
+            )
+            h._json(200, res)
+
+        @r.get("/api/organize/history")
+        def _get_organize_history(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            h._json(200, list_filing_history(self.store))
+
+        @r.post("/api/organize/undo/{batch_id}")
+        def _post_organize_undo(h: Any, params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            h._json(200, undo_filing_batch(self.store, params["batch_id"]))
+
+        @r.get("/api/security/scan")
+        def _get_security_scan(h: Any, _params: dict[str, str], query: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            want_deep = (query.get("deep") or ["1"])[0] != "0"
+            deep_locked = False
+            if want_deep and edition.ENFORCE_PRO_LICENSE and not edition.enabled("security_watch_deep", data_dir=self.store.root):
+                if (query.get("require_deep") or ["0"])[0] == "1":
+                    edition.require("security_watch_deep", data_dir=self.store.root)
+                want_deep = False
+                deep_locked = True
+            res = scan_intrusion_risks(self.store, deep_checks=want_deep, save_baseline=True)
+            res["deep_pro_locked"] = deep_locked
+            h._json(200, res)
+
+        @r.get("/api/security/history")
+        def _get_security_history(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            h._json(200, list_security_history(self.store))
+
+        @r.post("/api/security/open-setting")
+        def _post_security_open_setting(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            h._json(200, open_macos_setting(str(body.get("target") or "")))
+
 
         return r
 
@@ -210,6 +280,12 @@ class DingWatchApp:
 class DingWatchHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        exc_type, _exc_val, _tb = sys.exc_info()
+        if exc_type in (ConnectionResetError, BrokenPipeError, ConnectionAbortedError, TimeoutError):
+            return
+        super().handle_error(request, client_address)
 
 
 class SingleInstance:

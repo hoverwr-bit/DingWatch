@@ -418,7 +418,38 @@ class AppStore:
                         filters_json TEXT NOT NULL,
                         created_at TEXT NOT NULL
                     );
+                    CREATE TABLE IF NOT EXISTS filing_batches (
+                        id TEXT PRIMARY KEY,
+                        dest_root TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        moved_count INTEGER NOT NULL DEFAULT 0,
+                        total_bytes INTEGER NOT NULL DEFAULT 0,
+                        created_at TEXT NOT NULL,
+                        undone_at TEXT
+                    );
+                    CREATE TABLE IF NOT EXISTS filing_moves (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        batch_id TEXT NOT NULL REFERENCES filing_batches(id),
+                        src_path TEXT NOT NULL,
+                        dst_path TEXT NOT NULL,
+                        bucket TEXT NOT NULL,
+                        sha256 TEXT NOT NULL,
+                        size INTEGER NOT NULL DEFAULT 0,
+                        status TEXT NOT NULL DEFAULT 'moved'
+                    );
+                    CREATE TABLE IF NOT EXISTS security_snapshots (
+                        id TEXT PRIMARY KEY,
+                        score INTEGER NOT NULL,
+                        status TEXT NOT NULL,
+                        deep_mode INTEGER NOT NULL DEFAULT 0,
+                        drift_count INTEGER NOT NULL DEFAULT 0,
+                        summary_json TEXT NOT NULL,
+                        baseline_json TEXT NOT NULL,
+                        created_at TEXT NOT NULL
+                    );
                     CREATE INDEX IF NOT EXISTS idx_items_collection ON items(collection_id, collected_at DESC);
+                    CREATE INDEX IF NOT EXISTS idx_filing_moves_batch ON filing_moves(batch_id);
+                    CREATE INDEX IF NOT EXISTS idx_security_snapshots_created ON security_snapshots(created_at DESC);
                     CREATE INDEX IF NOT EXISTS idx_items_occurred ON items(occurred_at DESC);
                     CREATE INDEX IF NOT EXISTS idx_items_kind ON items(item_kind, archived, starred);
                     CREATE INDEX IF NOT EXISTS idx_runs_started ON runs(started_at DESC);

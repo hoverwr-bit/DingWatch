@@ -46,7 +46,7 @@
         <li class="nav-group-label" data-i18n="nav_simple_group">Quick Workspace</li>
         <li><button class="nav-item active" data-section="inbox" data-i18n="nav_simple_search">Search &amp; Files</button></li>
         <li><button class="nav-item" data-section="scan" data-i18n="nav_simple_scan">Scan &amp; Connect</button></li>
-        <li><button class="nav-item" data-section="health" data-i18n="nav_simple_health">Health, AI &amp; Backup</button></li>
+        <li><button class="nav-item" data-section="health" data-i18n="nav_simple_health">Security, Health &amp; AI</button></li>
       </ul>
 
       <!-- Expert Mode Navigation (Full 7-module power workbench) -->
@@ -65,7 +65,7 @@
       </ul>
     </nav>
     <div class="sidebar-foot">
-      <div class="sidebar-hint">127.0.0.1 Only · Zero Telemetry</div>
+      <div class="sidebar-hint" data-i18n="sidebar_privacy_foot">On-Device Only · Zero Cloud</div>
     </div>
   </aside>
 
@@ -141,16 +141,38 @@
       </div>
     </section>
 
-    <!-- SIMPLE: HEALTH, AI CONNECT & STORAGE DOCTOR -->
+    <!-- SIMPLE: SECURITY, HEALTH, AI CONNECT & STORAGE DOCTOR -->
     <section id="section-health" class="section">
       <div class="section-header">
         <div>
-          <h1 data-i18n="health_title">Health, AI &amp; Backup</h1>
-          <p class="subtitle" data-i18n="health_subtitle">1-click Mac health check, automatic AI assistant connection, read-only duplicate finder, and safe local backups.</p>
+          <h1 data-i18n="health_title">Security, Health &amp; AI</h1>
+          <p class="subtitle" data-i18n="health_subtitle">Check external intrusion risks, connect AI assistants in one click, inspect duplicates, and organize Desktop/Downloads safely.</p>
         </div>
         <div class="btn-group">
-          <button class="btn" type="button" id="btn-health-refresh" data-i18n="btn_recheck">Run Health Check</button>
+          <button class="btn" type="button" id="btn-health-refresh" data-i18n="btn_recheck">Run Full Check</button>
           <button class="btn primary" type="button" id="btn-quick-backup" data-i18n="btn_quick_backup">Backup Now</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="security_watch_heading">External Intrusion &amp; Exposure Watch</h2>
+          <span class="badge ok" data-i18n="security_readonly_badge">Read-Only · Zero Private Key Access</span>
+        </div>
+        <div class="security-hero">
+          <div class="security-ring" id="security-score-ring">
+            <span class="security-score-num" id="security-score-num">--</span>
+            <span class="security-score-sub">/ 100</span>
+          </div>
+          <div class="security-hero-copy">
+            <div class="security-hero-title" id="security-verdict" data-i18n="security_scanning">Checking your Mac exposure…</div>
+            <div class="security-hero-sub" id="security-verdict-sub" data-i18n="security_watch_hint">Checks Remote Login/Screen Sharing, externally open ports, SSH authorized keys, unsigned background startup items, recent remote logins, and macOS shields.</div>
+          </div>
+          <button type="button" class="btn sm" id="btn-security-rescan" data-i18n="btn_security_rescan">Scan Exposure</button>
+        </div>
+        <div class="drift-alert-box" id="security-drift-box" hidden></div>
+        <div id="security-checks-list" class="health-list">
+          <div class="empty-state" data-i18n="security_scanning">Checking your Mac exposure…</div>
         </div>
       </div>
 
@@ -192,6 +214,22 @@
             <div id="large-files-list" class="health-list"></div>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="organize_heading">Smart Organizer — Desktop &amp; Downloads</h2>
+          <span class="badge ok" data-i18n="organize_safe_badge">Dry-Run Preview · 1-Click Undo</span>
+        </div>
+        <p class="hint" data-i18n="organize_hint">Preview how messy Desktop &amp; Downloads files will be grouped into ~/Documents/Organized by year, type, and OCR hints. Never overwrites or moves silently.</p>
+        <div class="btn-group mt-12">
+          <button type="button" class="btn primary" id="btn-organize-preview" data-i18n="btn_organize_preview">Preview Desktop &amp; Downloads Plan</button>
+          <button type="button" class="btn" id="btn-organize-apply" disabled data-i18n="btn_organize_apply">Apply Checked Moves</button>
+        </div>
+        <div id="organize-plan-summary" class="hint mt-12"></div>
+        <div id="organize-plan-list" class="health-list mt-12"></div>
+        <h3 class="mt-12" data-i18n="organize_history_heading">Recent Filing Batches (1-Click Undo)</h3>
+        <div id="organize-history-list" class="health-list"></div>
       </div>
     </section>
 
@@ -497,6 +535,27 @@
 }</pre>
           <h3 class="mt-12">Security &amp; Privacy Guarantees</h3>
           <ul class="notice-list" id="settings-privacy"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 data-i18n="tiers_heading">3-Level Edition Architecture — Starter · Pro · Team</h2>
+          <span class="badge info" id="tiers-active-badge">STARTER</span>
+        </div>
+        <div class="three-col" id="edition-tiers-grid">
+          <div class="preset-card" data-tier="community">
+            <div class="preset-title" data-i18n="tier_simple_title">Level 1 · Starter (Free / MIT)</div>
+            <div class="preset-desc" data-i18n="tier_simple_desc">Local folders, SMB, Apple Mail, RSS auto-detect, Apple Vision OCR, 1-click AI MCP, Read-Only Storage Doctor &amp; Basic Desktop Organizer.</div>
+          </div>
+          <div class="preset-card" data-tier="pro">
+            <div class="preset-title" data-i18n="tier_pro_title">Level 2 · Pro (Personal One-Time)</div>
+            <div class="preset-desc" data-i18n="tier_pro_desc">Cloud Drives, SSH Remote Offload, OCR-Smart Invoice/Contract Filing, Menu-Bar Screenshot OCR, Async OCR Queue, Saved Views, Local LLM Digest &amp; Encrypted .dwbak.</div>
+          </div>
+          <div class="preset-card" data-tier="team">
+            <div class="preset-title" data-i18n="tier_team_title">Level 3 · Team (Shared Studio)</div>
+            <div class="preset-desc" data-i18n="tier_team_desc">Shared Team Space/Rule Policy Export &amp; Import, Shared NAS Templates &amp; Compliance Backup Verification Audit Report.</div>
+          </div>
         </div>
       </div>
 

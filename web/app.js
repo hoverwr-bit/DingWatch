@@ -12,7 +12,8 @@
       nav_simple_group: "Quick Workspace",
       nav_simple_search: "Search & Files",
       nav_simple_scan: "Scan & Connect",
-      nav_simple_health: "Health, AI & Backup",
+      nav_simple_health: "Security, Health & AI",
+      sidebar_privacy_foot: "On-Device Only · Zero Cloud",
       nav_workspace: "Workspace",
       nav_overview: "Overview",
       nav_inbox: "Inbox & Search",
@@ -46,10 +47,15 @@
       rss_hint: "Paste any website homepage or blog URL — DingWatch automatically discovers its RSS/Atom feed.",
       btn_detect_rss: "Detect Feed",
       btn_start_organizing: "Start Organizing Selected Sources",
-      health_title: "Health, AI & Backup",
-      health_subtitle: "1-click Mac health check, automatic AI assistant connection, read-only duplicate finder, and safe local backups.",
-      btn_recheck: "Run Health Check",
+      health_title: "Security, Health & AI",
+      health_subtitle: "Check external intrusion risks, connect AI assistants in one click, inspect duplicates, and organize Desktop/Downloads safely.",
+      btn_recheck: "Run Full Check",
       btn_quick_backup: "Backup Now",
+      security_watch_heading: "External Intrusion & Exposure Watch",
+      security_readonly_badge: "Read-Only · Zero Private Key Access",
+      security_scanning: "Checking your Mac exposure…",
+      security_watch_hint: "Checks Remote Login/Screen Sharing, externally open ports, SSH authorized keys, unsigned background startup items, recent remote logins, and macOS shields.",
+      btn_security_rescan: "Scan Exposure",
       health_checks_heading: "System Health Check",
       ai_connect_heading: "1-Click Connect AI Assistants (MCP)",
       ai_connect_hint: "Automatically backs up your existing config (.dingwatch.bak) before connecting. Zero cloud uploads.",
@@ -58,6 +64,12 @@
       storage_doctor_hint: 'Exact SHA-256 duplicates and largest indexed files on your Mac. Click "Reveal in Finder" to inspect or move safely.',
       dup_files_heading: "Exact Duplicate Files (SHA-256)",
       large_files_heading: "Largest Indexed Files",
+      organize_heading: "Smart Organizer — Desktop & Downloads",
+      organize_safe_badge: "Dry-Run Preview · 1-Click Undo",
+      organize_hint: "Preview how messy Desktop & Downloads files will be grouped into ~/Documents/Organized by year, type, and OCR hints. Never overwrites or moves silently.",
+      btn_organize_preview: "Preview Desktop & Downloads Plan",
+      btn_organize_apply: "Apply Checked Moves",
+      organize_history_heading: "Recent Filing Batches (1-Click Undo)",
       inbox_title: "Search & Files",
       inbox_subtitle: "Instant local search across folders, Apple Mail, screenshots (Vision OCR), PDFs, and notes.",
       btn_quick_note: "+ Quick Note",
@@ -103,15 +115,25 @@
       runs_title: "Run Logs",
       settings_title: "Settings & MCP",
       settings_subtitle: "Local storage health, offline license status, security guarantees, and zero-dependency stdio MCP setup.",
+      tiers_heading: "3-Level Edition Architecture — Starter · Pro · Team",
+      tier_simple_title: "Level 1 · Starter (Free / MIT)",
+      tier_simple_desc: "Local folders, SMB, Apple Mail, RSS auto-detect, Apple Vision OCR, 1-click AI MCP, Read-Only Storage Doctor & Basic Desktop Organizer.",
+      tier_pro_title: "Level 2 · Pro (Personal One-Time)",
+      tier_pro_desc: "Cloud Drives, SSH Remote Offload, OCR-Smart Invoice/Contract Filing, Menu-Bar Screenshot OCR, Async OCR Queue, Saved Views, Local LLM Digest & Encrypted .dwbak.",
+      tier_team_title: "Level 3 · Team (Shared Studio)",
+      tier_team_desc: "Shared Team Space/Rule Policy Export & Import, Shared NAS Templates & Compliance Backup Verification Audit Report.",
+      btn_team_policy_export: "Export Team Policy JSON",
+      btn_team_audit_report: "Compliance Audit Report",
     },
     zh: {
-      mode_simple: "傻瓜模式",
+      mode_simple: "极简模式",
       mode_expert: "专业模式",
       disk_label: "磁盘",
       nav_simple_group: "极简工作台",
       nav_simple_search: "搜索与文件",
       nav_simple_scan: "一键扫描勾选",
-      nav_simple_health: "体检 · AI · 备份",
+      nav_simple_health: "安全 · 体检 · AI",
+      sidebar_privacy_foot: "纯本地运行 · 零云端上传",
       nav_workspace: "工作区",
       nav_overview: "总览",
       nav_inbox: "收件箱与检索",
@@ -145,10 +167,15 @@
       rss_hint: "只需粘贴网站首页网址，自动识别 RSS/Atom 订阅源。",
       btn_detect_rss: "自动识别订阅",
       btn_start_organizing: "开始整理已勾选项",
-      health_title: "体检、AI 一键接入与备份",
-      health_subtitle: "一键排查权限与空间、自动为 Claude/Cursor 配置 MCP、只读查看重复/大文件、快速本地备份。",
-      btn_recheck: "重新体检",
+      health_title: "安全守卫、体检与整理",
+      health_subtitle: "一键排查外部侵入与暴露风险、自动接入 AI 助手、只读查重与安全整理桌面/下载目录。",
+      btn_recheck: "重新全面体检",
       btn_quick_backup: "立即本地备份",
+      security_watch_heading: "本机外部侵入风险守卫",
+      security_readonly_badge: "100% 只读 · 绝不读取私钥",
+      security_scanning: "正在检测本机外部暴露面…",
+      security_watch_hint: "只读检测远程登录/屏幕共享、对外开放端口、SSH 免密授权公钥、未签名后台自启项、近期远程登录与系统防护盾。",
+      btn_security_rescan: "重新安全扫描",
       health_checks_heading: "系统一键体检",
       ai_connect_heading: "一键接入 AI 助手（MCP）",
       ai_connect_hint: "写入前自动备份原配置（.dingwatch.bak），绝不上传云端。",
@@ -157,6 +184,12 @@
       storage_doctor_hint: "基于 SHA-256 精确识别完全相同的重复文件与占用最大文件，点击「在访达显示」自行确认转移或清理。",
       dup_files_heading: "完全重复文件（SHA-256）",
       large_files_heading: "体积最大文件 Top 15",
+      organize_heading: "桌面与下载智能归集",
+      organize_safe_badge: "先预览 · 支持一键撤回",
+      organize_hint: "自动预览桌面与下载目录的归类方案（按年份、类型与 OCR 发票/合同识别）整理至 ~/Documents/Organized，绝不静默移动或覆盖。",
+      btn_organize_preview: "预览整理方案",
+      btn_organize_apply: "执行已勾选归档",
+      organize_history_heading: "归档历史（支持一键撤回）",
       inbox_title: "搜索与文件",
       inbox_subtitle: "秒搜本机文件、Apple Mail 邮件、截图 OCR 文字、PDF 与笔记。",
       btn_quick_note: "+ 速记",
@@ -202,6 +235,15 @@
       runs_title: "运行日志",
       settings_title: "设置与 MCP",
       settings_subtitle: "本地存储健康度、离线 Ed25519 授权与 MCP 配置。",
+      tiers_heading: "三档版本体系 — 基础版 · Pro 专业版 · Team 团队版",
+      tier_simple_title: "Level 1 · 基础版（免费 / MIT）",
+      tier_simple_desc: "本机目录、SMB、Apple Mail、RSS 自动嗅探、端侧 Vision OCR、一键接 AI MCP、只读存储医生与基础桌面整理。",
+      tier_pro_title: "Level 2 · Pro 专业版（个人一次买断）",
+      tier_pro_desc: "本地网盘目录、SSH 远程冷备、OCR 发票/合同智能归档、菜单栏截图识字、异步 OCR 队列、保存视图、本地 LLM 简报与加密备份。",
+      tier_team_title: "Level 3 · Team 团队版（工作室 / 团队）",
+      tier_team_desc: "团队空间与自动打标规则包导入导出、共享 NAS 模板与备份合规审计报告。",
+      btn_team_policy_export: "导出团队规则包 JSON",
+      btn_team_audit_report: "生成团队合规审计报告",
     },
   };
 
@@ -246,6 +288,10 @@
           ? "搜索任意文件名、邮件内容、截图 OCR 文字或笔记…"
           : "Search any file, email, screenshot OCR text, or note…";
     }
+    if (latestSecurityScan) renderSecurityWatch(latestSecurityScan);
+    if (latestHealthBundle) renderHealthBundle(latestHealthBundle);
+    if (latestFilingPlan) renderFilingPlan(latestFilingPlan);
+    if (state.section === "health") loadFilingHistory();
   }
 
   function applyMode(mode) {
@@ -564,26 +610,116 @@
     toast(state.lang === "zh" ? "已按场景勾选推荐源，点击下方「开始整理」即可生效" : "Starter pack checked — click Start Organizing below.");
   }
 
-  /* ==================== SIMPLE MODE: HEALTH, AI CONNECT & STORAGE DOCTOR ==================== */
+  /* ==================== SIMPLE MODE: SECURITY WATCH, HEALTH, AI & STORAGE DOCTOR ==================== */
 
-  async function loadHealthSection() {
-    const [hc, ai, st] = await Promise.all([
-      api("/api/discover/health-check"),
-      api("/api/discover/ai-clients"),
-      api("/api/discover/storage-insights"),
-    ]);
+  let latestSecurityScan = null;
 
+  function renderSecurityWatch(sec) {
+    latestSecurityScan = sec;
+    const zh = state.lang === "zh";
+    const ring = $("#security-score-ring");
+    const num = $("#security-score-num");
+    const verdict = $("#security-verdict");
+    const sub = $("#security-verdict-sub");
+    const driftBox = $("#security-drift-box");
+    const list = $("#security-checks-list");
+    if (!list || !ring) return;
+
+    const score = Number(sec.score ?? 100);
+    const st = sec.status || "ok";
+    ring.className = `security-ring ${st}`;
+    if (num) num.textContent = String(score);
+
+    if (verdict) {
+      if (st === "ok") verdict.textContent = zh ? "本机外部暴露面安全良好" : "Your Mac Exposure Looks Healthy";
+      else if (st === "warn") verdict.textContent = zh ? "发现部分外部暴露项，建议逐项确认" : "Some External Exposure Detected — Worth Reviewing";
+      else verdict.textContent = zh ? "发现高风险暴露或未签名自启项，请尽快核查" : "Elevated Intrusion Risk Detected — Inspect Now";
+    }
+    if (sub) {
+      const modeNote = sec.deep_pro_locked
+        ? zh
+          ? "当前为基础版 3 项快速扫描（激活 Pro 解锁 SSH 公钥、未签名自启项与基线变动告警）。"
+          : "Starter 3-point scan (activate Pro for SSH keys, unsigned startup items & baseline drift alerts)."
+        : zh
+        ? `已完成全部 ${sec.checks?.length || 0} 项只读侵入风险检测 · 上次扫描 ${fmtTime(sec.scanned_at)}`
+        : `Completed ${sec.checks?.length || 0} read-only intrusion checks · ${fmtTime(sec.scanned_at)}`;
+      sub.textContent = modeNote;
+    }
+
+    const drifts = sec.drift_alerts || [];
+    if (driftBox) {
+      if (drifts.length) {
+        driftBox.hidden = false;
+        driftBox.innerHTML = `<strong>${zh ? "⚠ 检测到较上次基线的新增变动" : "⚠ New Changes Detected Since Last Baseline"}</strong>` +
+          drifts.map((d) => `<div>• ${esc(zh ? d.title_zh : d.title_en)}</div>`).join("");
+      } else {
+        driftBox.hidden = true;
+        driftBox.innerHTML = "";
+      }
+    }
+
+    list.innerHTML = (sec.checks || [])
+      .map((c) => {
+        const badgeTxt =
+          c.status === "ok" ? (zh ? "安全" : "OK") : c.status === "warn" ? (zh ? "注意" : "WARN") : zh ? "高危" : "ALERT";
+        const btnLabel = zh ? c.action_zh || "前往系统设置" : c.action_en || "Open Settings";
+        const actBtn = c.action
+          ? `<button type="button" class="btn sm" data-sec-setting="${esc(c.action)}">${esc(btnLabel)}</button>`
+          : "";
+        return `<div class="health-row">
+          <div class="health-row-main">
+            <div class="health-row-title"><span class="badge ${esc(c.status)}">${esc(badgeTxt)}</span> ${esc(
+          zh ? c.title_zh : c.title_en
+        )}</div>
+            <div class="health-row-detail">${esc(zh ? c.detail_zh : c.detail_en)}</div>
+          </div>
+          ${actBtn}
+        </div>`;
+      })
+      .join("");
+
+    $$("[data-sec-setting]", list).forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await api("/api/security/open-setting", { method: "POST", body: { target: btn.dataset.secSetting } });
+          toast(zh ? "已为您打开对应的 macOS 系统设置面板" : "Opened macOS System Settings pane");
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    });
+  }
+
+  async function loadSecurityWatch() {
+    try {
+      const sec = await api("/api/security/scan");
+      renderSecurityWatch(sec);
+    } catch (err) {
+      if ($("#security-checks-list")) {
+        $("#security-checks-list").innerHTML = `<div class="info-box">${esc(err.message)}</div>`;
+      }
+    }
+  }
+
+  let latestHealthBundle = null;
+
+  function renderHealthBundle(bundle) {
+    latestHealthBundle = bundle;
+    const { hc, ai, st } = bundle;
+    const zh = state.lang === "zh";
     const hList = $("#health-checks-list");
+    if (!hList) return;
     hList.innerHTML = (hc.checks || [])
       .map((c) => {
         let actBtn = "";
-        if (c.action === "open_fda") actBtn = '<button class="btn sm" data-h-act="open_fda">Open Privacy Settings</button>';
-        else if (c.action === "goto_scan") actBtn = '<button class="btn sm primary" data-h-act="goto_scan">Scan My Mac</button>';
-        else if (c.action === "storage_doctor") actBtn = '<button class="btn sm" data-h-act="maintain">Optimize DB</button>';
+        if (c.action === "open_fda") actBtn = `<button class="btn sm" data-h-act="open_fda">${zh ? "打开隐私设置" : "Open Privacy Settings"}</button>`;
+        else if (c.action === "goto_scan") actBtn = `<button class="btn sm primary" data-h-act="goto_scan">${zh ? "扫描我的电脑" : "Scan My Mac"}</button>`;
+        else if (c.action === "storage_doctor") actBtn = `<button class="btn sm" data-h-act="maintain">${zh ? "优化索引" : "Optimize DB"}</button>`;
+        const badgeLabel = c.status === "ok" ? (zh ? "正常" : "OK") : c.status === "warn" ? (zh ? "提示" : "WARN") : zh ? "信息" : "INFO";
         return `<div class="health-row">
           <div class="health-row-main">
-            <div class="health-row-title"><span class="badge ${esc(c.status)}">${esc(c.status.toUpperCase())}</span> ${esc(c.title)}</div>
-            <div class="health-row-detail">${esc(c.detail)}</div>
+            <div class="health-row-title"><span class="badge ${esc(c.status)}">${esc(badgeLabel)}</span> ${esc(zh ? c.title_zh || c.title : c.title)}</div>
+            <div class="health-row-detail">${esc(zh ? c.detail_zh || c.detail : c.detail)}</div>
           </div>
           ${actBtn}
         </div>`;
@@ -595,12 +731,12 @@
         const act = btn.dataset.hAct;
         if (act === "open_fda") {
           await api("/api/discover/open-fda", { method: "POST", body: {} });
-          toast("Opened macOS Privacy & Security → Full Disk Access");
+          toast(zh ? "已打开 macOS 隐私与安全性 → 完全磁盘访问权限" : "Opened macOS Privacy & Security → Full Disk Access");
         } else if (act === "goto_scan") {
           switchSection("scan");
         } else if (act === "maintain") {
           await api("/api/storage/maintain", { method: "POST", body: {} });
-          toast("SQLite index optimized");
+          toast(zh ? "本地索引数据库优化完成" : "SQLite index optimized");
           loadHealthSection();
         }
       });
@@ -608,19 +744,19 @@
 
     const aiList = $("#ai-clients-list");
     aiList.innerHTML = (ai.clients || [])
-      .map(
-        (c) => `<div class="health-row">
+      .map((c) => {
+        const stTxt = c.configured ? (zh ? "已连接" : "Connected") : c.installed ? (zh ? "已检测到" : "Detected") : zh ? "未安装" : "Not Found";
+        const btnTxt = c.configured ? (zh ? "断开" : "Disconnect") : zh ? "一键接入" : "Connect";
+        return `<div class="health-row">
           <div class="health-row-main">
-            <div class="health-row-title">${esc(c.name)} <span class="badge ${c.configured ? "ok" : c.installed ? "info" : ""}">${
-          c.configured ? "Connected" : c.installed ? "Detected" : "Not Found"
-        }</span></div>
-            <div class="health-row-detail mono">${esc(c.config_path)}</div>
+            <div class="health-row-title">${esc(c.name)} <span class="badge ${c.configured ? "ok" : c.installed ? "info" : ""}">${esc(stTxt)}</span></div>
+            <div class="health-row-detail mono simple-hide">${esc(c.config_path)}</div>
           </div>
           <button type="button" class="btn sm ${c.configured ? "danger" : "primary"}" data-ai-id="${esc(c.id)}" data-ai-act="${
           c.configured ? "remove" : "install"
-        }">${c.configured ? "Disconnect" : "Connect"}</button>
-        </div>`
-      )
+        }">${esc(btnTxt)}</button>
+        </div>`;
+      })
       .join("");
 
     $$("[data-ai-id]", aiList).forEach((btn) => {
@@ -632,7 +768,11 @@
           });
           toast(
             res.configured
-              ? `Connected ${btn.dataset.aiId} (backup saved as .dingwatch.bak). Restart the app to use DingWatch MCP.`
+              ? zh
+                ? `已接入 ${btn.dataset.aiId}（原配置已备份为 .dingwatch.bak），重启对应客户端即可生效。`
+                : `Connected ${btn.dataset.aiId} (backup saved as .dingwatch.bak). Restart the app to use DingWatch MCP.`
+              : zh
+              ? `已断开 ${btn.dataset.aiId}。`
               : `Disconnected ${btn.dataset.aiId}.`
           );
           await loadHealthSection();
@@ -645,23 +785,27 @@
     const dupList = $("#dup-groups-list");
     const dups = st.duplicate_groups || [];
     $("#storage-doctor-summary").textContent = dups.length
-      ? `Found ${dups.length} exact duplicate group(s) (~${fmtBytes(st.duplicate_reclaimable_bytes || 0)} potentially reclaimable). Read-only — click Reveal in Finder to inspect.`
+      ? zh
+        ? `发现 ${dups.length} 组完全相同的重复文件（预计可释放约 ${fmtBytes(st.duplicate_reclaimable_bytes || 0)}）。严格只读，点击「在访达显示」核实处理。`
+        : `Found ${dups.length} exact duplicate group(s) (~${fmtBytes(st.duplicate_reclaimable_bytes || 0)} potentially reclaimable). Read-only — click Reveal in Finder to inspect.`
+      : zh
+      ? "暂未发现完全相同的重复文件。添加更多目录后将自动分析重复与大文件。"
       : "No exact duplicate files found yet. Scan more folders to analyze duplicates and large files.";
     dupList.innerHTML = dups.length
       ? dups
           .map(
             (g) => `<div class="health-row">
               <div class="health-row-main">
-                <div class="health-row-title">${esc(g.items[0]?.title || g.sha256_short)} <span class="badge warn">${g.count} copies · ${fmtBytes(
-              g.reclaimable_bytes
-            )}</span></div>
+                <div class="health-row-title">${esc(g.items[0]?.title || g.sha256_short)} <span class="badge warn">${
+              zh ? `${g.count} 份 · 可省 ${fmtBytes(g.reclaimable_bytes)}` : `${g.count} copies · ${fmtBytes(g.reclaimable_bytes)}`
+            }</span></div>
                 <div class="health-row-detail mono">${g.items.map((m) => esc(m.relative_path || m.title)).join(" | ")}</div>
               </div>
-              <button type="button" class="btn sm" data-reveal-id="${esc(g.items[0]?.id || "")}">Reveal</button>
+              <button type="button" class="btn sm" data-reveal-id="${esc(g.items[0]?.id || "")}">${zh ? "在访达显示" : "Reveal"}</button>
             </div>`
           )
           .join("")
-      : '<div class="info-box">No exact duplicates detected.</div>';
+      : `<div class="info-box">${zh ? "暂未检测到重复文件。" : "No exact duplicates detected."}</div>`;
 
     const lgList = $("#large-files-list");
     const large = st.largest_files || [];
@@ -674,11 +818,11 @@
                 <div class="health-row-title">${esc(f.title)} <span class="pill mono">${fmtBytes(f.size)}</span></div>
                 <div class="health-row-detail mono">${esc(f.relative_path || f.channel || "")}</div>
               </div>
-              <button type="button" class="btn sm" data-reveal-id="${esc(f.id)}">Reveal</button>
+              <button type="button" class="btn sm" data-reveal-id="${esc(f.id)}">${zh ? "在访达显示" : "Reveal"}</button>
             </div>`
           )
           .join("")
-      : '<div class="info-box">No large files indexed yet.</div>';
+      : `<div class="info-box">${zh ? "暂未索引到大文件。" : "No large files indexed yet."}</div>`;
 
     $$("[data-reveal-id]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -692,6 +836,96 @@
     });
 
     if (st.disk) updateDiskWidgets(st.disk);
+  }
+
+  async function loadHealthSection() {
+    const [hc, ai, st] = await Promise.all([
+      api("/api/discover/health-check"),
+      api("/api/discover/ai-clients"),
+      api("/api/discover/storage-insights"),
+    ]);
+    await loadSecurityWatch();
+    renderHealthBundle({ hc, ai, st });
+    await loadFilingHistory();
+  }
+
+  let latestFilingPlan = null;
+
+  async function loadFilingHistory() {
+    const list = $("#organize-history-list");
+    if (!list) return;
+    try {
+      const res = await api("/api/organize/history");
+      const batches = res.batches || [];
+      list.innerHTML = batches.length
+        ? batches
+            .map(
+              (b) => `<div class="health-row">
+                <div class="health-row-main">
+                  <div class="health-row-title">${esc(b.id)} <span class="badge ${b.status === "undone" ? "" : "ok"}">${esc(b.status)}</span></div>
+                  <div class="health-row-detail mono">${b.moved_count} file(s) · ${fmtBytes(b.total_bytes)} · ${esc(fmtTime(b.created_at))}</div>
+                </div>
+                ${
+                  b.can_undo
+                    ? `<button type="button" class="btn sm danger" data-undo-batch="${esc(b.id)}">${
+                        state.lang === "zh" ? "一键撤回" : "Undo Batch"
+                      }</button>`
+                    : ""
+                }
+              </div>`
+            )
+            .join("")
+        : `<div class="info-box">${state.lang === "zh" ? "暂无归档记录。" : "No filing batches applied yet."}</div>`;
+      $$("[data-undo-batch]", list).forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            const out = await api(`/api/organize/undo/${encodeURIComponent(btn.dataset.undoBatch)}`, {
+              method: "POST",
+              body: {},
+            });
+            toast(`Restored ${out.restored_count} file(s)${out.conflict_count ? ` (${out.conflict_count} conflict skipped)` : ""}`);
+            await loadFilingHistory();
+          } catch (err) {
+            toast(err.message, true);
+          }
+        });
+      });
+    } catch {
+      list.innerHTML = "";
+    }
+  }
+
+  function renderFilingPlan(plan) {
+    latestFilingPlan = plan;
+    const zh = state.lang === "zh";
+    const summary = $("#organize-plan-summary");
+    const list = $("#organize-plan-list");
+    const applyBtn = $("#btn-organize-apply");
+    if (!list || !summary) return;
+    const moves = plan.moves || [];
+    summary.textContent = moves.length
+      ? zh
+        ? `已就绪 ${moves.length} 个文件待归档（${fmtBytes(plan.total_bytes || 0)}）→ ${plan.dest_root} · 已安全跳过 ${plan.skipped_count || 0} 项。`
+        : `${moves.length} file(s) ready to organize (${fmtBytes(plan.total_bytes || 0)}) → ${plan.dest_root} · ${plan.skipped_count || 0} skipped safely.`
+      : zh
+      ? `桌面与下载目录已很整洁，暂无待归档文件（已跳过 ${plan.skipped_count || 0} 项）。`
+      : `Desktop & Downloads look tidy — 0 files queued to move (${plan.skipped_count || 0} skipped).`;
+    if (applyBtn) applyBtn.disabled = moves.length === 0;
+    list.innerHTML = moves
+      .slice(0, 60)
+      .map(
+        (m, idx) => `<div class="health-row">
+          <input type="checkbox" class="org-move-cb" data-idx="${idx}" checked aria-label="Select move">
+          <div class="health-row-main">
+            <div class="health-row-title">${esc(m.filename)} <span class="badge info">${esc(m.bucket_label)}</span>${
+          m.stale_installer_hint ? ` <span class="badge warn">${zh ? "超30天安装包" : "&gt;30d installer"}</span>` : ""
+        }</div>
+            <div class="health-row-detail mono">${esc(m.src)} → ${esc(m.dst)}</div>
+          </div>
+          <span class="pill mono">${fmtBytes(m.size)}</span>
+        </div>`
+      )
+      .join("");
   }
 
   /* ==================== OVERVIEW & INBOX ==================== */
@@ -1313,12 +1547,20 @@
     $("#set-kpi-version").textContent = `v${s.version}`;
     $("#set-kpi-bind").textContent = s.bind || "127.0.0.1";
     const ed = s.edition?.edition || "community";
-    $("#set-kpi-edition").textContent = ed.toUpperCase();
+    $("#set-kpi-edition").textContent = ed === "community" ? "STARTER" : ed.toUpperCase();
     $("#set-kpi-edition-sub").textContent = s.edition?.license?.bundle
       ? "DingKit Bundle (DK2)"
+      : ed === "team"
+      ? "DingWatch Team (DW2)"
       : ed === "pro"
       ? "DingWatch Pro (DW2)"
-      : "MIT Community";
+      : "Level 1 · Free / MIT";
+    if ($("#tiers-active-badge")) {
+      $("#tiers-active-badge").textContent = ed === "community" ? "STARTER" : ed.toUpperCase();
+    }
+    $$("#edition-tiers-grid .preset-card").forEach((card) => {
+      card.classList.toggle("active", card.dataset.tier === ed);
+    });
     $("#set-kpi-ocr").textContent = s.ocr_available ? "Ready" : "Unavailable";
     const totalLocal =
       (s.storage_breakdown?.db_bytes || 0) +
@@ -1685,6 +1927,43 @@
       await loadSettings();
     });
 
+
+    $("#btn-security-rescan")?.addEventListener("click", async () => {
+      await loadSecurityWatch();
+      toast(state.lang === "zh" ? "外部侵入风险扫描已完成" : "Exposure & intrusion scan refreshed");
+    });
+
+    $("#btn-organize-preview")?.addEventListener("click", async () => {
+      try {
+        const plan = await api("/api/organize/plan", { method: "POST", body: { min_age_minutes: 10, use_ocr_hints: true } });
+        renderFilingPlan(plan);
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
+
+    $("#btn-organize-apply")?.addEventListener("click", async () => {
+      if (!latestFilingPlan || !(latestFilingPlan.moves || []).length) return;
+      const checked = $$(".org-move-cb:checked")
+        .map((cb) => latestFilingPlan.moves[Number(cb.dataset.idx)])
+        .filter(Boolean);
+      if (!checked.length) {
+        toast("Select at least one file move", true);
+        return;
+      }
+      try {
+        const res = await api("/api/organize/apply", {
+          method: "POST",
+          body: { moves: checked, dest_root: latestFilingPlan.dest_root },
+        });
+        toast(`Organized ${res.moved_count} file(s). Batch ${res.batch_id} can be undone in 1 click.`);
+        $("#organize-plan-list").innerHTML = "";
+        $("#btn-organize-apply").disabled = true;
+        await loadFilingHistory();
+      } catch (err) {
+        toast(err.message, true);
+      }
+    });
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
@@ -1696,10 +1975,16 @@
       updateDiskWidgets(ov.disk);
       await loadCollectionsSelects();
       applyMode(state.uiMode);
-      // First-time Simple Mode UX: if nothing indexed yet, jump directly to Scan & Connect!
-      if (state.uiMode === "simple" && Number(ov.items || 0) === 0 && Number(ov.watchers || 0) === 0) {
+      const hashSec = (window.location.hash || "").replace(/^#/, "").trim();
+      if (hashSec && $(`#section-${hashSec}`)) {
+        switchSection(hashSec);
+      } else if (state.uiMode === "simple" && Number(ov.items || 0) === 0 && Number(ov.watchers || 0) === 0) {
         switchSection("scan");
       }
+      window.addEventListener("hashchange", () => {
+        const nextSec = (window.location.hash || "").replace(/^#/, "").trim();
+        if (nextSec && $(`#section-${nextSec}`)) switchSection(nextSec);
+      });
     } catch (err) {
       toast(err.message, true);
     }

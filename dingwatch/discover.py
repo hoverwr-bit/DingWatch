@@ -586,7 +586,7 @@ def analyze_storage_insights(store: AppStore, *, limit: int = 15) -> dict[str, A
 
 
 def run_health_check(store: AppStore, *, ocr_available: bool, home: Path | None = None) -> dict[str, Any]:
-    """Produce a plain-English / actionable health check for non-technical users."""
+    """Produce a plain-English / plain-Chinese actionable health check for non-technical users."""
     checks: list[dict[str, Any]] = []
     ov = store.overview()
     disk = ov.get("disk") or {}
@@ -597,8 +597,10 @@ def run_health_check(store: AppStore, *, ocr_available: bool, home: Path | None 
         {
             "id": "privacy",
             "title": "100% Local Privacy Guard",
+            "title_zh": "100% 本地隐私守护",
             "status": "ok",
             "detail": "Bound strictly to 127.0.0.1 with CSRF protection, zero telemetry, and automatic .ssh/.env exclusion.",
+            "detail_zh": "仅限本机运行，具备 CSRF 防护、零云端遥测，并自动排除 .ssh / .env 等敏感路径。",
             "action": "",
         }
     )
@@ -607,23 +609,40 @@ def run_health_check(store: AppStore, *, ocr_available: bool, home: Path | None 
     if pct >= 90:
         d_status = "err"
         d_detail = f"Disk is {pct:.0f}% full. Create an external backup or review large duplicates in Storage Doctor."
+        d_detail_zh = f"本机磁盘已占用 {pct:.0f}%，空间紧张。建议先做外接盘备份或查看下方重复/大文件。"
     elif pct >= 80:
         d_status = "warn"
         d_detail = f"Disk is {pct:.0f}% full (warning threshold 80%). Review large/duplicate files soon."
+        d_detail_zh = f"本机磁盘已占用 {pct:.0f}%（超过 80% 警戒线），建议近期排查大文件与重复文件。"
     else:
         d_status = "ok"
         d_detail = f"Healthy disk headroom ({pct:.0f}% used)."
-    checks.append({"id": "disk", "title": "Local Disk Space", "status": d_status, "detail": d_detail, "action": "storage_doctor"})
+        d_detail_zh = f"磁盘剩余空间健康（当前已用 {pct:.0f}%）。"
+    checks.append(
+        {
+            "id": "disk",
+            "title": "Local Disk Space",
+            "title_zh": "本机磁盘余量",
+            "status": d_status,
+            "detail": d_detail,
+            "detail_zh": d_detail_zh,
+            "action": "storage_doctor",
+        }
+    )
 
     # 3. Vision OCR
     checks.append(
         {
             "id": "ocr",
             "title": "On-Device Apple Vision OCR",
+            "title_zh": "端侧 Apple Vision 识字引擎",
             "status": "ok" if ocr_available else "warn",
             "detail": "Ready to extract text from screenshots, photos, and scanned PDFs offline."
             if ocr_available
             else "macOS Vision helper not detected (requires macOS 13+).",
+            "detail_zh": "已就绪，可离线提取截图、照片与扫描版 PDF 中的文字。"
+            if ocr_available
+            else "未检测到 macOS Vision 组件（需 macOS 13 及以上系统）。",
             "action": "",
         }
     )
@@ -642,24 +661,33 @@ def run_health_check(store: AppStore, *, ocr_available: bool, home: Path | None 
             {
                 "id": "mail_fda",
                 "title": "Apple Mail Access",
+                "title_zh": "Apple Mail 邮件读取权限",
                 "status": "ok" if mail_ok else "warn",
                 "detail": "Apple Mail archive is readable."
                 if mail_ok
                 else "macOS requires Full Disk Access to read local Apple Mail (.emlx) folders.",
+                "detail_zh": "已获权限，可正常索引本机 Apple Mail 邮件与附件。"
+                if mail_ok
+                else "macOS 需要「完全磁盘访问权限」才能读取本机 Apple Mail 邮件目录。",
                 "action": "" if mail_ok else "open_fda",
             }
         )
 
     # 5. Sources & AI MCP
     watchers_n = int(ov.get("watchers") or 0)
+    items_n = int(ov.get("items") or 0)
     checks.append(
         {
             "id": "sources",
             "title": "Indexed Sources",
+            "title_zh": "已连接信息源",
             "status": "ok" if watchers_n > 0 else "warn",
-            "detail": f"{watchers_n} source(s) configured ({ov.get('items', 0)} items searchable)."
+            "detail": f"{watchers_n} source(s) configured ({items_n} items searchable)."
             if watchers_n > 0
             else "No folders or feeds connected yet. Use Scan My Mac to check boxes in 10 seconds.",
+            "detail_zh": f"已配置 {watchers_n} 个信息源，共 {items_n} 条内容可供秒搜。"
+            if watchers_n > 0
+            else "尚未连接文件夹或订阅源，点击「扫描我的电脑」10 秒即可勾选启用。",
             "action": "" if watchers_n > 0 else "goto_scan",
         }
     )
@@ -670,10 +698,14 @@ def run_health_check(store: AppStore, *, ocr_available: bool, home: Path | None 
         {
             "id": "ai_mcp",
             "title": "AI Assistant MCP",
+            "title_zh": "AI 助手直连（MCP）",
             "status": "ok" if connected else "info",
             "detail": f"Connected to: {', '.join(connected)}."
             if connected
             else "Optional: connect Claude Desktop, Claude Code, or Cursor with one click.",
+            "detail_zh": f"已接入：{', '.join(connected)}。"
+            if connected
+            else "可选：支持一键将本机知识库接入 Claude Desktop / Claude Code / Cursor。",
             "action": "" if connected else "goto_ai",
         }
     )
