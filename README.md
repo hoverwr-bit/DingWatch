@@ -10,7 +10,7 @@ Index scattered **local folders / SMB shares**, **Apple Mail (`.emlx`/`.eml`) ar
 >
 > **中文简介**：面向开发者与普通用户的本地优先多源信息枢纽（提供独立 macOS 原生 `WKWebView` 桌面窗口、「极简模式 / 专业模式」一键切换与中英文双语界面）。支持「扫描本机 → 勾选导入」文件夹/SMB、Apple Mail、RSS 自动嗅探、端侧 Vision OCR（含菜单栏 `⌘⇧S` 截图入库）、**只读外部侵入风险守卫（基线变动告警）**、桌面/下载干跑整理一键撤回与一键接入 Claude/Cursor MCP。
 >
-> Studio Hub: [dingkit.dev](https://dingkit.dev) · Sibling Tool: [DingCode](https://github.com/hoverwr-bit/DingCode) · License: MIT (Simple Core) · Version: `v1.2.0`
+> Studio Hub: [dingkit.dev](https://dingkit.dev) · Sibling Tool: [DingCode](https://github.com/hoverwr-bit/DingCode) · License: MIT (Simple Core) · Version: `v1.3.0`
 
 ---
 
@@ -96,6 +96,7 @@ python3 -m dingwatch.cli backup                      # Create SHA-256 verified s
 | Cloud Drive Discovery + OCR-Smart Invoice/Contract Filing (`smart_filing_ocr`) | — | ✅ | ✅ |
 | Crash-safe Async OCR Queue, Saved Views, Local LLM Digest & Encrypted `.dwbak` | — | ✅ | ✅ |
 | SSH/rsync Remote Vault Offload with SHA-256 verified prune & on-demand fetch | — | ✅ | ✅ |
+| OS Keychain Vault + Read-Only IMAP SSL, OAuth 2.0 PKCE (Gmail/Outlook) & Feishu/Lark | — | ✅ | ✅ |
 | Shared Team Space & Auto-Tag Rule Policy Export/Import (`/api/team/policy-*`) | — | — | ✅ |
 | Compliance Backup & Filing Undo Audit Report (`/api/team/audit-report`) | — | — | ✅ |
 

@@ -20,7 +20,7 @@ DEFAULT_MAX_BYTES = 64 * 1024 ** 2
 MAX_TASK_BYTES = GIB
 SCHEMA_VERSION = 3
 
-_CORE_ADAPTERS: tuple[str, ...] = ("local_dir", "http", "mail_emlx", "command")
+_CORE_ADAPTERS: tuple[str, ...] = ("local_dir", "http", "mail_emlx", "command", "imap_mail", "feishu", "oauth_mail")
 _EXTRA_ADAPTERS: tuple[str, ...] = ()
 VALID_ADAPTERS: tuple[str, ...] = _CORE_ADAPTERS + _EXTRA_ADAPTERS
 VALID_SENSITIVITIES = ("general", "internal", "confidential")

@@ -22,9 +22,12 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-from . import APP_NAME, DEFAULT_PORT, PORT_FALLBACK_SPAN, __version__, edition
+from . import APP_NAME, DEFAULT_PORT, PORT_FALLBACK_SPAN, __version__, edition, keychain
 from .adapters import CollectorEngine
 from .adapters.base import classify_tags
+from .adapters.feishu import test_feishu_connection
+from .adapters.imap_mail import IMAP_PROVIDERS, detect_imap_provider, test_imap_connection
+from .oauth_pkce import OAUTH_PROVIDERS, OAuthFlowManager
 from .adapters.local_dir import OFFICE_EXTS, _decode_text_smart, extract_office_text
 from .backup import BackupEngine
 from .discover import (
@@ -88,6 +91,7 @@ class DingWatchApp:
         self.port = port
         self.collector = CollectorEngine(self.store)
         self.backup = BackupEngine(self.store)
+        self.oauth = OAuthFlowManager()
         self.router = self._build_router()
         self.csrf_token = secrets.token_urlsafe(32)
         self.stop_event = threading.Event()
@@ -228,6 +232,210 @@ class DingWatchApp:
         @r.post("/api/security/open-setting")
         def _post_security_open_setting(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
             h._json(200, open_macos_setting(str(body.get("target") or "")))
+
+        @r.get("/api/connectors/imap/providers")
+        def _get_imap_providers(h: Any, _params: dict[str, str], query: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            email_hint = (query.get("email") or [""])[0]
+            h._json(
+                200,
+                {
+                    "ok": True,
+                    "providers": IMAP_PROVIDERS,
+                    "detected": detect_imap_provider(email_hint) if email_hint else None,
+                },
+            )
+
+        @r.post("/api/connectors/imap/test")
+        def _post_imap_test(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            edition.require("imap_mail", data_dir=self.store.root)
+            res = test_imap_connection(
+                str(body.get("email") or ""),
+                str(body.get("app_password") or ""),
+                host=str(body.get("host") or ""),
+                port=int(body.get("port") or 993),
+            )
+            h._json(200, res)
+
+        @r.post("/api/connectors/imap/connect")
+        def _post_imap_connect(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            edition.require("imap_mail", data_dir=self.store.root)
+            email_addr = str(body.get("email") or "").strip()
+            app_password = str(body.get("app_password") or "")
+            if "@" not in email_addr or not app_password:
+                raise AppError("Email address and App Password are required", 400, "invalid_imap_credentials")
+            preset = detect_imap_provider(email_addr)
+            host = str(body.get("host") or preset["host"]).strip()
+            port = int(body.get("port") or preset["port"] or 993)
+            folders = [str(f).strip() for f in (body.get("folders") or ["INBOX"]) if str(f).strip()] or ["INBOX"]
+            if body.get("verify", True):
+                test_imap_connection(email_addr, app_password, host=host, port=port)
+            ref = keychain.make_ref("imap", email_addr)
+            keychain.store_secret(ref, app_password)
+            default_col = self.store.ensure_default_collection()
+            watcher = self.store.create_watcher(
+                {
+                    "name": str(body.get("name") or f"IMAP · {email_addr}")[:80],
+                    "adapter": "imap_mail",
+                    "source": email_addr,
+                    "collection_id": str(body.get("collection_id") or default_col["id"]),
+                    "schedule_type": "interval",
+                    "interval_minutes": 30,
+                    "enabled": True,
+                    "config": {
+                        "email": email_addr,
+                        "host": host,
+                        "port": port,
+                        "folders": folders[:10],
+                        "credential_ref": ref,
+                    },
+                }
+            )
+            run_res = None
+            if body.get("run_now", False):
+                run_res = self.collector.run_watcher(watcher["id"])
+            h._json(200, {"ok": True, "watcher": watcher, "credential_ref": ref, "run": run_res})
+
+        @r.post("/api/connectors/feishu/test")
+        def _post_feishu_test(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            edition.require("feishu_connector", data_dir=self.store.root)
+            res = test_feishu_connection(
+                str(body.get("region") or "feishu"),
+                str(body.get("app_id") or ""),
+                str(body.get("app_secret") or ""),
+            )
+            h._json(200, res)
+
+        @r.post("/api/connectors/feishu/connect")
+        def _post_feishu_connect(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            edition.require("feishu_connector", data_dir=self.store.root)
+            region = str(body.get("region") or "feishu").strip().lower()
+            app_id = str(body.get("app_id") or "").strip()
+            app_secret = str(body.get("app_secret") or "")
+            if not app_id or not app_secret:
+                raise AppError("Feishu/Lark App ID and App Secret are required", 400, "invalid_feishu_credentials")
+            if body.get("verify", True):
+                test_feishu_connection(region, app_id, app_secret)
+            ref = keychain.make_ref("feishu", f"{region}_{app_id}")
+            keychain.store_secret(ref, app_secret)
+            default_col = self.store.ensure_default_collection()
+            space_ids = [str(s).strip() for s in (body.get("space_ids") or []) if str(s).strip()]
+            watcher = self.store.create_watcher(
+                {
+                    "name": str(body.get("name") or f"{'Lark' if region == 'lark' else 'Feishu'} · {app_id[:12]}")[:80],
+                    "adapter": "feishu",
+                    "source": app_id,
+                    "collection_id": str(body.get("collection_id") or default_col["id"]),
+                    "schedule_type": "interval",
+                    "interval_minutes": 60,
+                    "enabled": True,
+                    "config": {
+                        "region": region,
+                        "app_id": app_id,
+                        "space_ids": space_ids[:10],
+                        "credential_ref": ref,
+                    },
+                }
+            )
+            run_res = None
+            if body.get("run_now", False):
+                run_res = self.collector.run_watcher(watcher["id"])
+            h._json(200, {"ok": True, "watcher": watcher, "credential_ref": ref, "run": run_res})
+
+        @r.get("/api/oauth/providers")
+        def _get_oauth_providers(h: Any, _params: dict[str, str], _q: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            bound_port = h.server.server_address[1]
+            h._json(
+                200,
+                {
+                    "ok": True,
+                    "redirect_uri": f"http://127.0.0.1:{bound_port}/api/oauth/callback",
+                    "providers": [
+                        {
+                            "id": p["id"],
+                            "name": p["name"],
+                            "name_zh": p["name_zh"],
+                            "scope": p["scope"],
+                            "adapter": p["adapter"],
+                        }
+                        for p in OAUTH_PROVIDERS.values()
+                    ],
+                },
+            )
+
+        @r.post("/api/oauth/start")
+        def _post_oauth_start(h: Any, _params: dict[str, str], _q: dict[str, list[str]], body: dict[str, Any]) -> None:
+            edition.require("oauth_mail", data_dir=self.store.root)
+            bound_port = h.server.server_address[1]
+            redirect_uri = f"http://127.0.0.1:{bound_port}/api/oauth/callback"
+            res = self.oauth.start_flow(
+                str(body.get("provider_id") or ""),
+                str(body.get("client_id") or ""),
+                redirect_uri,
+                account_label=str(body.get("account_label") or ""),
+                collection_id=str(body.get("collection_id") or ""),
+            )
+            h._json(200, res)
+
+        @r.get("/api/oauth/callback")
+        def _get_oauth_callback(h: Any, _params: dict[str, str], query: dict[str, list[str]], _b: dict[str, Any]) -> None:
+            err = (query.get("error") or [""])[0]
+            if err:
+                h._json(400, {"ok": False, "error": f"OAuth authorization declined: {err}"})
+                return
+            state_val = (query.get("state") or [""])[0]
+            code_val = (query.get("code") or [""])[0]
+            done = self.oauth.complete_flow(state_val, code_val)
+            default_col = self.store.ensure_default_collection()
+            col_id = done.get("collection_id") or default_col["id"]
+            if done["adapter"] == "oauth_mail":
+                watcher = self.store.create_watcher(
+                    {
+                        "name": f"OAuth · {done['account_label']}"[:80],
+                        "adapter": "oauth_mail",
+                        "source": done["account_label"],
+                        "collection_id": col_id,
+                        "schedule_type": "interval",
+                        "interval_minutes": 30,
+                        "enabled": True,
+                        "config": {
+                            "provider_id": done["provider_id"],
+                            "client_id": done["client_id"],
+                            "credential_ref": done["credential_ref"],
+                        },
+                    }
+                )
+            else:
+                region = "lark" if done["provider_id"].startswith("lark") else "feishu"
+                watcher = self.store.create_watcher(
+                    {
+                        "name": f"OAuth · {done['account_label']}"[:80],
+                        "adapter": "feishu",
+                        "source": done["client_id"],
+                        "collection_id": col_id,
+                        "schedule_type": "interval",
+                        "interval_minutes": 60,
+                        "enabled": True,
+                        "config": {
+                            "region": region,
+                            "app_id": done["client_id"],
+                            "credential_ref": done["credential_ref"],
+                        },
+                    }
+                )
+            if (query.get("format") or [""])[0] == "json":
+                h._json(200, {"ok": True, "watcher": watcher, "credential_ref": done["credential_ref"]})
+                return
+            html_body = (
+                "<!doctype html><html><head><meta charset='utf-8'><title>DingWatch Connected</title></head>"
+                "<body><h2>Connected Successfully</h2>"
+                "<p>Your read-only OAuth token has been saved securely in macOS Keychain. You can close this tab and return to DingWatch.</p>"
+                "<p><a href='/'>Return to DingWatch</a></p></body></html>"
+            ).encode("utf-8")
+            h.send_response(200)
+            h._send_security_headers("text/html; charset=utf-8")
+            h.send_header("Content-Length", str(len(html_body)))
+            h.end_headers()
+            h.wfile.write(html_body)
 
 
         return r

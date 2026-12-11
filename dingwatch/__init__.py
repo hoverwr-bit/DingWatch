@@ -1,6 +1,6 @@
 """DingWatch — Local-first universal information watcher, aggregator, and organizer."""
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 APP_NAME = "DingWatch"
 DEFAULT_PORT = 18865
 PORT_FALLBACK_SPAN = 30

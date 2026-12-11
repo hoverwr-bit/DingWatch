@@ -39,6 +39,9 @@ FEATURE_MIN: dict[str, str] = {
     "cloud_drives": "pro",
     "smart_filing_ocr": "pro",
     "security_watch_deep": "pro",
+    "imap_mail": "pro",
+    "feishu_connector": "pro",
+    "oauth_mail": "pro",
     # Level 3: Team (Studio / Multi-Seat DW2 ed=team / DingKit Team Bundle)
     "team_policy_sync": "team",
     "team_audit_export": "team",

@@ -8,15 +8,21 @@ from typing import Any
 from ..store import AppError, AppStore
 from .base import BaseAdapter, ObjectIngestor
 from .command_probe import CommandProbeAdapter
+from .feishu import FeishuAdapter
 from .http_source import HttpAdapter
+from .imap_mail import ImapMailAdapter
 from .local_dir import LocalDirAdapter
 from .mail_emlx import MailEmlxAdapter
+from .oauth_mail import OAuthMailAdapter
 
 _CORE_ADAPTER_CLASSES: tuple[type[BaseAdapter], ...] = (
     LocalDirAdapter,
     HttpAdapter,
     MailEmlxAdapter,
     CommandProbeAdapter,
+    ImapMailAdapter,
+    FeishuAdapter,
+    OAuthMailAdapter,
 )
 
 _EXTRA_ADAPTER_CLASSES: tuple[type[BaseAdapter], ...] = ()
