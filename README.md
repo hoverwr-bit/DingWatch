@@ -1,16 +1,26 @@
 # DingWatch
 
-**Local-first universal information hub with on-device Vision OCR, SQLite FTS5, and a zero-dependency stdio MCP server.**
+**Search local folders, PDFs, Apple Mail, Gmail/Outlook, SMB shares, and RSS snapshots 100% offline — and let Claude Code or Cursor query them via local MCP without uploading your files to any cloud.**
 
-Index scattered **local folders / SMB shares**, **Apple Mail (`.emlx`/`.eml`) archives**, **HTTP/API/RSS snapshots**, **PDF & Office documents**, **screenshots & images (Apple Vision OCR)**, and **local script probes** into a single private SQLite WAL + FTS5 database on your Mac — then query and curate everything from your browser (`127.0.0.1` only) or directly from **Claude Code, Cursor, Codex, and Gemini CLI** via built-in stdio MCP.
+<p align="center">
+  <a href="https://dingkit.dev">Interactive Sandbox</a> · <a href="https://dingkit.dev/#pricing">Transparent Pricing</a> · <a href="https://github.com/hoverwr-bit/DingWatch/releases/tag/v1.3.0">v1.3.0</a> · <a href="https://github.com/hoverwr-bit/DingCode">DingCode</a> · <a href="https://github.com/hoverwr-bit/DingSlim">DingSlim</a>
+</p>
 
-> **Local-first by design.** Zero Electron bloat, zero cloud sync, zero telemetry, strictly `127.0.0.1`, pure Python 3.9+ standard library + native macOS Swift/Vision.
->
-> **Dual-Mode UX (`Simple` + `Expert`), Native macOS Desktop Window (`WKWebView`), & Instant `EN` / `中文` Toggle**: Open DingWatch as a lightweight native macOS desktop window (zero Electron) or in your browser. Click **Scan My Mac** to check boxes (local folders, SMB drives, Apple Mail, RSS auto-detect), run the **Read-Only External Intrusion & Exposure Watch**, organize messy Desktop/Downloads with **Dry-Run Preview + 1-Click Undo**, or connect **Claude Desktop / Claude Code / Cursor / Windsurf** in one click.
->
-> **中文简介**：面向开发者与普通用户的本地优先多源信息枢纽（提供独立 macOS 原生 `WKWebView` 桌面窗口、「极简模式 / 专业模式」一键切换与中英文双语界面）。支持「扫描本机 → 勾选导入」文件夹/SMB、Apple Mail、RSS 自动嗅探、端侧 Vision OCR（含菜单栏 `⌘⇧S` 截图入库）、**只读外部侵入风险守卫（基线变动告警）**、桌面/下载干跑整理一键撤回与一键接入 Claude/Cursor MCP。
->
-> Studio Hub: [dingkit.dev](https://dingkit.dev) · Sibling Tool: [DingCode](https://github.com/hoverwr-bit/DingCode) · License: MIT (Simple Core) · Version: `v1.3.0`
+<p align="center">
+  <a href="https://dingkit.dev/demo-dingwatch.mp4">
+    <img src="https://dingkit.dev/demo-dingwatch.gif" alt="DingWatch v1.3.0 22-second demo — 100% offline SQLite WAL+FTS5 search, on-device Apple Vision OCR, Exposure Watch, and Dry-Run Smart Filing" width="760">
+  </a>
+</p>
+
+**570 KB native macOS WKWebView app (~21 MB RAM, zero Electron)** + pure Python 3.9+ stdlib **SQLite WAL / FTS5** hub & stdio MCP server. Everything stays strictly on `127.0.0.1` — zero cloud indexing, zero telemetry, zero persisted IM secrets.
+
+```bash
+brew install --cask hoverwr-bit/tap/dingwatch
+```
+
+> **中文简介**：面向开发者与普通用户的本地优先多源信息枢纽（570 KB macOS 原生 `WKWebView` 桌面窗口，约 21 MB 内存，零 Electron）。支持本地文件夹/SMB、Apple Mail、Gmail/Outlook OAuth PKCE、RSS 嗅探、端侧 Apple Vision OCR、**只读外部侵入风险守卫**、桌面/下载干跑整理一键撤回与一键接入 Claude Code / Cursor MCP。
+
+Studio Hub: [dingkit.dev](https://dingkit.dev) · License: MIT (Starter Core) · Version: `v1.3.0`
 
 ---
 
