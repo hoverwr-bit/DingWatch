@@ -48,4 +48,5 @@ staging/
 decrypted/
 .server.lock
 server.pid
-server.json
+# Runtime server.json lives inside data/ (ignored above); keep MCP Registry manifest trackable
+**/data/server.json

@@ -1386,7 +1386,14 @@ def default_data_dir() -> str:
 
 
 def default_web_root() -> str:
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web")
+    here = os.path.dirname(os.path.abspath(__file__))
+    repo_web = os.path.join(here, "..", "web")
+    if os.path.isdir(repo_web):
+        return repo_web
+    pkg_web = os.path.join(here, "web")
+    if os.path.isdir(pkg_web):
+        return pkg_web
+    return repo_web
 
 
 def main(argv: list[str] | None = None) -> int:

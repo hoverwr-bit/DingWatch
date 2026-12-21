@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hoverwr-bit/dingwatch",
+  "title": "DingWatch",
+  "description": "Local-first knowledge hub (folders/SMB, Mail, Vision OCR, SQLite FTS5) & zero-dep stdio MCP.",
+  "version": "1.3.0",
+  "repository": {
+    "url": "https://github.com/hoverwr-bit/DingWatch",
+    "source": "github"
+  },
+  "websiteUrl": "https://dingkit.dev",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "dingwatch",
+      "version": "1.3.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
