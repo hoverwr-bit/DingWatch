@@ -1,3 +1,5 @@
+<!-- mcp-name: io.github.hoverwr-bit/dingwatch -->
+
 # DingWatch
 
 **Search local folders, PDFs, Apple Mail, Gmail/Outlook, SMB shares, and RSS snapshots 100% offline — and let Claude Code or Cursor query them via local MCP without uploading your files to any cloud.**
