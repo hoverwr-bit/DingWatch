@@ -145,6 +145,23 @@
       tier_team_desc: "Shared Team Space/Rule Policy Export & Import, Shared NAS Templates & Compliance Backup Verification Audit Report.",
       btn_team_policy_export: "Export Team Policy JSON",
       btn_team_audit_report: "Compliance Audit Report",
+      btn_check_updates: "Check Updates",
+      btn_checking_updates: "Checking…",
+      upd_title_new: "Update Available",
+      upd_title_latest: "You're Up to Date",
+      upd_title_error: "Update Check Failed",
+      upd_current: "Installed",
+      upd_latest: "Latest",
+      upd_published: "Published",
+      upd_notes_label: "What's New",
+      upd_no_notes: "No release notes provided. Open the release page for full details.",
+      upd_cmd_label: "Upgrade Commands",
+      upd_copy: "Copy",
+      upd_copied: "Copied ✓",
+      upd_open_release: "Open Download Page",
+      upd_retry: "Retry",
+      upd_close: "Close",
+      upd_privacy_note: "Manual read-only check · Zero background requests · Zero telemetry",
     },
     zh: {
       mode_simple: "极简模式",
@@ -286,6 +303,23 @@
       tier_team_desc: "团队空间与自动打标规则包导入导出、共享 NAS 模板与备份合规审计报告。",
       btn_team_policy_export: "导出团队规则包 JSON",
       btn_team_audit_report: "生成团队合规审计报告",
+      btn_check_updates: "检查更新",
+      btn_checking_updates: "检查中…",
+      upd_title_new: "发现新版本",
+      upd_title_latest: "已是最新版本",
+      upd_title_error: "检查更新失败",
+      upd_current: "当前版本",
+      upd_latest: "最新版本",
+      upd_published: "发布日期",
+      upd_notes_label: "更新说明",
+      upd_no_notes: "暂无更新说明，点击「前往下载」查看完整发布记录。",
+      upd_cmd_label: "命令行升级方式",
+      upd_copy: "复制",
+      upd_copied: "已复制 ✓",
+      upd_open_release: "前往下载",
+      upd_retry: "重试",
+      upd_close: "关闭",
+      upd_privacy_note: "仅手动触发只读查询 · 零后台联网 · 零遥测",
     },
   };
 
@@ -1970,6 +2004,8 @@
     });
 
 
+    $("#btn-check-updates")?.addEventListener("click", () => runManualUpdateCheck());
+
     $("#btn-security-rescan")?.addEventListener("click", async () => {
       await loadSecurityWatch();
       toast(state.lang === "zh" ? "外部侵入风险扫描已完成" : "Exposure & intrusion scan refreshed");
@@ -2006,6 +2042,137 @@
         toast(err.message, true);
       }
     });
+  }
+
+  let updateCheckBusy = false;
+
+  async function copyUpdateCmd(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    const orig = btn.textContent;
+    btn.textContent = t("upd_copied");
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.disabled = false;
+    }, 1800);
+  }
+
+  function renderUpdateModal(res, errMsg) {
+    const body = document.createElement("div");
+    body.className = "update-modal-content";
+
+    const privacy = document.createElement("p");
+    privacy.className = "update-privacy-note";
+    privacy.textContent = t("upd_privacy_note");
+
+    if (errMsg) {
+      const box = document.createElement("div");
+      box.className = "update-error-box";
+      const strong = document.createElement("strong");
+      strong.textContent = t("upd_title_error");
+      const detail = document.createElement("p");
+      detail.textContent = errMsg;
+      box.append(strong, detail);
+      body.append(box, privacy);
+      openModal(t("upd_title_error"), "", [
+        { label: t("upd_retry"), primary: true, onClick: (dlg) => { dlg.close(); setTimeout(() => runManualUpdateCheck(), 0); } },
+        { label: t("upd_close"), onClick: () => {} },
+      ]);
+      $("#modal-body").replaceChildren(body);
+      return;
+    }
+
+    const isNew = Boolean(res.update_available);
+    const meta = document.createElement("div");
+    meta.className = "update-version-row";
+    const badge = document.createElement("span");
+    badge.className = isNew ? "badge info" : "badge ok";
+    badge.textContent = isNew ? `v${res.current} → v${res.latest}` : `v${res.current}`;
+    meta.appendChild(badge);
+    if (res.published_at) {
+      const pub = document.createElement("span");
+      pub.className = "update-pub-date";
+      pub.textContent = `${t("upd_published")}: ${String(res.published_at).slice(0, 10)}`;
+      meta.appendChild(pub);
+    }
+    body.appendChild(meta);
+
+    const notesLabel = document.createElement("div");
+    notesLabel.className = "update-section-label";
+    notesLabel.textContent = t("upd_notes_label");
+    const notesPre = document.createElement("pre");
+    notesPre.className = "update-notes-box";
+    notesPre.textContent = (res.notes || "").trim() || t("upd_no_notes");
+    body.append(notesLabel, notesPre);
+
+    const cmds = [res.brew_cmd, res.pip_cmd].filter(Boolean);
+    if (cmds.length) {
+      const cmdLabel = document.createElement("div");
+      cmdLabel.className = "update-section-label";
+      cmdLabel.textContent = t("upd_cmd_label");
+      body.appendChild(cmdLabel);
+      cmds.forEach((cmd) => {
+        const row = document.createElement("div");
+        row.className = "update-cmd-row";
+        const code = document.createElement("code");
+        code.textContent = cmd;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn sm";
+        copyBtn.textContent = t("upd_copy");
+        copyBtn.addEventListener("click", () => copyUpdateCmd(cmd, copyBtn));
+        row.append(code, copyBtn);
+        body.appendChild(row);
+      });
+    }
+    body.appendChild(privacy);
+
+    const actions = [];
+    if (res.release_url) {
+      actions.push({
+        label: t("upd_open_release"),
+        primary: isNew,
+        onClick: () => {
+          window.open(res.release_url, "_blank", "noopener,noreferrer");
+        },
+      });
+    }
+    actions.push({ label: t("upd_close"), onClick: () => {} });
+    openModal(isNew ? `${t("upd_title_new")} v${res.latest}` : t("upd_title_latest"), "", actions);
+    $("#modal-body").replaceChildren(body);
+  }
+
+  async function runManualUpdateCheck() {
+    if (updateCheckBusy) return;
+    const btn = $("#btn-check-updates");
+    updateCheckBusy = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = t("btn_checking_updates");
+    }
+    try {
+      const res = await api("/api/updates/check", { method: "POST", body: {} });
+      renderUpdateModal(res, null);
+    } catch (err) {
+      renderUpdateModal(null, err.message || "Network error");
+    } finally {
+      updateCheckBusy = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = t("btn_check_updates");
+      }
+    }
   }
 
   document.addEventListener("DOMContentLoaded", async () => {

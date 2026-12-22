@@ -52,6 +52,7 @@ from .security_watch import (
     open_macos_setting,
     scan_intrusion_risks,
 )
+from . import updater as _updater
 from .ocr import extract_image_text, extract_pdf_text, find_ocr_binary, is_image_filename, ocr_stored_item
 from .router import Router
 from .store import AppError, AppStore, atomic_json, disk_info, now_iso, path_within, resolve_path
@@ -1220,6 +1221,12 @@ def make_handler(app: DingWatchApp):
                 if proc.returncode != 0:
                     raise AppError(f"Unable to open {target_app}: {(proc.stderr or '').strip()[:160]}", 404, "app_not_found")
                 return self._json(200, {"ok": True, "opened": True, "app": target_app})
+
+            if path == "/api/updates/check" and method == "POST":
+                try:
+                    return self._json(200, _updater.check_for_updates(__version__))
+                except Exception as exc:
+                    raise AppError(str(exc), 502, "update_check_failed") from exc
 
             parts = [part for part in path.split("/") if part]
             if len(parts) == 3 and parts[:2] == ["api", "collections"] and method == "PATCH":
