@@ -158,6 +158,80 @@ class TestCollectors(unittest.TestCase):
         self.assertEqual(len(hits), 1)
         self.assertIn("ci", hits[0]["tags"])
 
+    def test_command_probe_silent_hang_timeout_and_large_stderr_no_deadlock(self):
+        import io
+        import time
+        from unittest import mock
+        from dingwatch import keychain, mcp_server, oauth_pkce, store as dw_store
+        from dingwatch.adapters.command_probe import _run_bounded
+
+        # 1. Silent hang must honor timeout instead of blocking forever on stdout.read()
+        t0 = time.monotonic()
+        with self.assertRaises(dw_store.AppError) as ctx:
+            _run_bounded([sys.executable, "-c", "import time; time.sleep(10)"], max_bytes=1024 * 1024, timeout=1, env={})
+        elapsed = time.monotonic() - t0
+        self.assertEqual(ctx.exception.code, "command_timeout")
+        self.assertLess(elapsed, 4.0)
+
+        # 2. >128 KB stderr before stdout must never deadlock
+        rc, out, err = _run_bounded(
+            [sys.executable, "-c", "import sys; sys.stderr.write('E'*150000); sys.stderr.flush(); print('OK')"],
+            max_bytes=1024 * 1024,
+            timeout=5,
+            env={},
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn(b"OK", out)
+        self.assertGreaterEqual(len(err), 150000)
+
+        # 3. Invalid daily_time raises AppError instead of unhandled ValueError
+        with self.assertRaises(dw_store.AppError) as dctx:
+            dw_store.next_run("daily", daily_time="")
+        self.assertEqual(dctx.exception.code, "invalid_schedule")
+        with self.assertRaises(dw_store.AppError):
+            dw_store.next_run("daily", daily_time="25:99")
+
+        # 4. MCP unexpected exception returns isError=True instead of crashing, and supports Content-Length
+        with mock.patch.object(mcp_server, "_call_tool", side_effect=RuntimeError("boom-secret-path")):
+            resp = mcp_server.handle_mcp_request(
+                self.store,
+                {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "dingwatch_overview", "arguments": {}}},
+            )
+        self.assertTrue(resp["result"]["isError"])
+        self.assertNotIn("boom-secret-path", resp["result"]["content"][0]["text"])
+
+        cl_body = b'{"jsonrpc":"2.0","id":8,"method":"ping"}'
+        in_buf = io.BytesIO(f"Content-Length: {len(cl_body)}\r\n\r\n".encode("ascii") + cl_body + b"Content-Length: 999999999\r\n\r\n{}")
+        out_buf = io.BytesIO()
+        mcp_server.run_stdio_mcp(self.tmp.name, stdin=in_buf, stdout=out_buf)
+        raw_out = out_buf.getvalue()
+        self.assertIn(b"Content-Length:", raw_out)
+        self.assertIn(b'"id": 8', raw_out)
+        self.assertIn(b"-32700", raw_out)
+
+        # 5. Keychain macOS store_secret never passes secret in argv
+        captured = {}
+
+        def fake_run(argv, **kwargs):
+            captured["argv"] = argv
+            captured["input"] = kwargs.get("input", "")
+            return mock.Mock(returncode=0, stdout="", stderr="")
+
+        test_ref = keychain.make_ref("oauth", "acct_test_1")
+        with mock.patch.object(keychain, "_vault_file", return_value=None), mock.patch.object(
+            keychain.subprocess, "run", side_effect=fake_run
+        ):
+            keychain.store_secret(test_ref, "super-secret-oauth-token")
+        self.assertEqual(captured["argv"], ["/usr/bin/security", "-i"])
+        self.assertNotIn("super-secret-oauth-token", " ".join(captured["argv"]))
+        self.assertIn("super-secret-oauth-token".encode("utf-8").hex(), captured["input"])
+
+        # 6. OAuth corrupted non-numeric expires_at raises AppError cleanly
+        with mock.patch.object(keychain, "load_secret", return_value='{"access_token":"a","expires_at":"not_a_number"}'):
+            with self.assertRaises(dw_store.AppError) as octx:
+                oauth_pkce.refresh_oauth_access_token("gmail", "cid", test_ref)
+        self.assertEqual(octx.exception.code, "corrupted_credential")
+
 
 if __name__ == "__main__":
     unittest.main()

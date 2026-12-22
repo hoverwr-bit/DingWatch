@@ -77,7 +77,16 @@ def next_run(
     if schedule_type == "interval":
         return (current + dt.timedelta(minutes=int(interval_minutes or 60))).isoformat(timespec="seconds")
     if schedule_type == "daily":
-        hour, minute = [int(part) for part in daily_time.split(":", 1)]
+        raw_daily = str(daily_time or "").strip()
+        parts = raw_daily.split(":", 1)
+        if len(parts) != 2:
+            raise AppError("Invalid daily_time (expected HH:MM)", 400, "invalid_schedule")
+        try:
+            hour, minute = int(parts[0]), int(parts[1])
+        except ValueError:
+            raise AppError("Invalid daily_time (expected HH:MM)", 400, "invalid_schedule")
+        if not (0 <= hour <= 23 and 0 <= minute <= 59):
+            raise AppError("Invalid daily_time (expected HH:MM)", 400, "invalid_schedule")
         candidate = current.replace(hour=hour, minute=minute, second=0, microsecond=0)
         if candidate <= current:
             candidate += dt.timedelta(days=1)

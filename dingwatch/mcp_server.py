@@ -196,6 +196,15 @@ def handle_mcp_request(store: AppStore, req: Any) -> dict[str, Any] | None:
                     "isError": True,
                 },
             }
+        except Exception:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps({"error": "Internal server error", "code": "internal_error"}, ensure_ascii=False)}],
+                    "isError": True,
+                },
+            }
 
     return {
         "jsonrpc": "2.0",
@@ -252,20 +261,100 @@ def _call_tool(store: AppStore, name: str, args: dict[str, Any]) -> Any:
     raise AppError(f"Unknown tool: {name}", 404, "unknown_tool")
 
 
-def run_stdio_mcp(data_dir: str) -> int:
+MAX_MCP_MESSAGE_BYTES = 16 * 1024 * 1024
+
+
+def _read_exact(stream: Any, length: int) -> bytes:
+    buf = bytearray()
+    while len(buf) < length:
+        chunk = stream.read(length - len(buf))
+        if not chunk:
+            break
+        buf.extend(chunk.encode("utf-8", "surrogateescape") if isinstance(chunk, str) else chunk)
+    return bytes(buf)
+
+
+def _read_framed_message(stream: Any) -> tuple[str, Any]:
+    """Read one JSON-RPC message (Content-Length or NDJSON) with a strict 16 MiB cap.
+
+    Returns (mode, payload_or_error_dict) where mode is 'eof', 'ndjson', 'cl', 'error_cl', or 'error_ndjson'.
+    """
+    headers: dict[str, str] = {}
+    while True:
+        raw_line = stream.readline(MAX_MCP_MESSAGE_BYTES + 1)
+        if not raw_line:
+            return ("eof", None)
+        raw_bytes = raw_line.encode("utf-8", "surrogateescape") if isinstance(raw_line, str) else raw_line
+        if len(raw_bytes) > MAX_MCP_MESSAGE_BYTES:
+            return ("error_ndjson", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Message exceeds 16 MiB limit"}})
+        stripped = raw_bytes.strip()
+        if not headers and not stripped:
+            continue
+        if not headers and stripped.startswith(b"{"):
+            try:
+                return ("ndjson", json.loads(stripped.decode("utf-8")))
+            except (UnicodeDecodeError, ValueError):
+                return ("error_ndjson", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
+        if raw_bytes in (b"\r\n", b"\n"):
+            break
+        try:
+            decoded = raw_bytes.decode("utf-8")
+        except UnicodeDecodeError:
+            return ("error_cl", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
+        if ":" in decoded:
+            k, v = decoded.split(":", 1)
+            headers[k.strip().lower()] = v.strip()
+        else:
+            return ("error_ndjson", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
+    if "content-length" not in headers:
+        return ("error_cl", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Missing Content-Length"}})
+    try:
+        length = int(headers["content-length"])
+    except ValueError:
+        return ("error_cl", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Invalid Content-Length"}})
+    if length <= 0 or length > MAX_MCP_MESSAGE_BYTES:
+        return ("error_cl", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Content-Length out of bounds"}})
+    body_bytes = _read_exact(stream, length)
+    if len(body_bytes) < length:
+        if not body_bytes:
+            return ("eof", None)
+        return ("error_cl", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Truncated message body"}})
+    try:
+        return ("cl", json.loads(body_bytes.decode("utf-8")))
+    except (UnicodeDecodeError, ValueError):
+        return ("error_cl", {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
+
+
+def _write_framed_message(out_stream: Any, payload: dict[str, Any], mode: str) -> None:
+    encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    if mode == "cl":
+        frame = f"Content-Length: {len(encoded)}\r\n\r\n".encode("ascii") + encoded
+    else:
+        frame = encoded + b"\n"
+    if hasattr(out_stream, "buffer"):
+        out_stream.buffer.write(frame)
+        out_stream.buffer.flush()
+    else:
+        try:
+            out_stream.write(frame)
+        except TypeError:
+            out_stream.write(frame.decode("utf-8"))
+        out_stream.flush()
+
+
+def run_stdio_mcp(data_dir: str, *, stdin: Any = None, stdout: Any = None) -> int:
     store = AppStore(data_dir)
     store.ensure_default_collection()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            req = json.loads(line)
-        except ValueError:
-            resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
-        else:
-            resp = handle_mcp_request(store, req)
+    in_stream = stdin if stdin is not None else getattr(sys.stdin, "buffer", sys.stdin)
+    out_stream = stdout if stdout is not None else sys.stdout
+    while True:
+        mode, payload = _read_framed_message(in_stream)
+        if mode == "eof":
+            break
+        if mode in ("error_cl", "error_ndjson"):
+            _write_framed_message(out_stream, payload, "cl" if mode == "error_cl" else "ndjson")
+            break
+        resp = handle_mcp_request(store, payload)
         if resp is not None:
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+            _write_framed_message(out_stream, resp, mode)
     return 0

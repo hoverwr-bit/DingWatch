@@ -76,15 +76,18 @@ def store_secret(ref: str, secret: str) -> str:
         _save_file_vault(vfile, data)
         return clean_ref
 
-    # macOS Keychain: update-or-insert (`-U`) under service dev.dingkit.dingwatch
+    # macOS Keychain: feed command over stdin (`security -i`) using hex (-X) so the secret never appears in argv/ps.
+    hex_val = val.encode("utf-8").hex()
+    cmd_line = f'add-generic-password -U -s "{SERVICE_NAME}" -a "{clean_ref}" -X {hex_val}\n'
     proc = subprocess.run(
-        ["/usr/bin/security", "add-generic-password", "-U", "-s", SERVICE_NAME, "-a", clean_ref, "-w", val],
+        ["/usr/bin/security", "-i"],
+        input=cmd_line,
         capture_output=True,
         text=True,
         timeout=10,
         check=False,
     )
-    if proc.returncode != 0:
+    if proc.returncode != 0 or (proc.stderr or "").strip():
         raise AppError("Failed to store credential in macOS Keychain", 500, "keychain_store_failed")
     return clean_ref
 

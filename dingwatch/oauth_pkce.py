@@ -113,7 +113,11 @@ def refresh_oauth_access_token(provider_id: str, client_id: str, credential_ref:
         raise AppError("Corrupted OAuth credential bundle; please reconnect", 400, "corrupted_credential")
 
     now = int(time.time())
-    if bundle.get("access_token") and int(bundle.get("expires_at") or 0) > now + 60:
+    try:
+        expires_at = int(bundle.get("expires_at") or 0)
+    except (TypeError, ValueError, OverflowError):
+        raise AppError("Corrupted OAuth credential bundle; please reconnect", 400, "corrupted_credential")
+    if bundle.get("access_token") and expires_at > now + 60:
         return str(bundle["access_token"])
 
     refresh_tok = str(bundle.get("refresh_token") or "").strip()

@@ -6,8 +6,11 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
+import selectors
 import shlex
 import subprocess
+import threading
 import time
 from typing import Any
 
@@ -51,37 +54,124 @@ def _normalize_timestamp(val: Any) -> str | None:
         return None
 
 
+MAX_STDERR_BYTES = 256 * 1024
+
+
+def _kill_and_reap(proc: subprocess.Popen[bytes]) -> None:
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
 def _run_bounded(argv: list[str], *, max_bytes: int, timeout: int, env: dict[str, str]) -> tuple[int, bytes, bytes]:
-    """Run subprocess without shell and enforce a streaming stdout cap so unbounded output cannot OOM."""
+    """Run subprocess without shell and enforce non-blocking streaming caps on stdout and stderr."""
     proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=False, env=env)
     assert proc.stdout is not None and proc.stderr is not None
-    chunks: list[bytes] = []
-    total = 0
+    out_chunks: list[bytes] = []
+    err_chunks: list[bytes] = []
+    out_total = 0
+    err_total = 0
     deadline = time.monotonic() + timeout
+
+    if os.name == "nt":
+        # Windows pipes do not support selectors; drain stdout/stderr concurrently in daemon threads.
+        size_exceeded = threading.Event()
+
+        def _drain_out() -> None:
+            nonlocal out_total
+            assert proc.stdout is not None
+            while True:
+                chunk = proc.stdout.read(65536)
+                if not chunk:
+                    break
+                out_total += len(chunk)
+                if out_total > max_bytes:
+                    size_exceeded.set()
+                    _kill_and_reap(proc)
+                    return
+                out_chunks.append(chunk)
+
+        def _drain_err() -> None:
+            nonlocal err_total
+            assert proc.stderr is not None
+            while True:
+                chunk = proc.stderr.read(65536)
+                if not chunk:
+                    break
+                if err_total < MAX_STDERR_BYTES:
+                    keep = chunk[: MAX_STDERR_BYTES - err_total]
+                    err_chunks.append(keep)
+                    err_total += len(keep)
+
+        t_out = threading.Thread(target=_drain_out, daemon=True)
+        t_err = threading.Thread(target=_drain_err, daemon=True)
+        t_out.start()
+        t_err.start()
+        try:
+            rc = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _kill_and_reap(proc)
+            t_out.join(timeout=1)
+            t_err.join(timeout=1)
+            raise AppError(f"Command timed out after {timeout}s", 504, "command_timeout")
+        t_out.join(timeout=2)
+        t_err.join(timeout=2)
+        if size_exceeded.is_set():
+            raise AppError("Command output exceeds watcher size limit", 413, "size_limit")
+        return rc, b"".join(out_chunks), b"".join(err_chunks)
+
+    sel = selectors.DefaultSelector()
     try:
-        while True:
-            if time.monotonic() > deadline:
-                proc.kill()
-                proc.wait(timeout=5)
+        os.set_blocking(proc.stdout.fileno(), False)
+        os.set_blocking(proc.stderr.fileno(), False)
+        sel.register(proc.stdout, selectors.EVENT_READ, data="stdout")
+        sel.register(proc.stderr, selectors.EVENT_READ, data="stderr")
+
+        while sel.get_map():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                _kill_and_reap(proc)
                 raise AppError(f"Command timed out after {timeout}s", 504, "command_timeout")
-            chunk = proc.stdout.read(65536)
-            if not chunk:
-                break
-            total += len(chunk)
-            if total > max_bytes:
-                proc.kill()
-                proc.wait(timeout=5)
-                raise AppError("Command output exceeds watcher size limit", 413, "size_limit")
-            chunks.append(chunk)
-        remaining = max(0.5, deadline - time.monotonic())
-        err_bytes = proc.stderr.read(65536)
-        rc = proc.wait(timeout=remaining)
-        return rc, b"".join(chunks), err_bytes
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.wait(timeout=5)
-        raise AppError(f"Command timed out after {timeout}s", 504, "command_timeout")
+            events = sel.select(timeout=min(remaining, 0.25))
+            for key, _mask in events:
+                stream = key.fileobj
+                tag = key.data
+                try:
+                    chunk = os.read(stream.fileno(), 65536)
+                except BlockingIOError:
+                    continue
+                if not chunk:
+                    sel.unregister(stream)
+                    continue
+                if tag == "stdout":
+                    out_total += len(chunk)
+                    if out_total > max_bytes:
+                        _kill_and_reap(proc)
+                        raise AppError("Command output exceeds watcher size limit", 413, "size_limit")
+                    out_chunks.append(chunk)
+                else:
+                    if err_total < MAX_STDERR_BYTES:
+                        keep = chunk[: MAX_STDERR_BYTES - err_total]
+                        err_chunks.append(keep)
+                        err_total += len(keep)
+
+        remaining = max(0.1, deadline - time.monotonic())
+        try:
+            rc = proc.wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            _kill_and_reap(proc)
+            raise AppError(f"Command timed out after {timeout}s", 504, "command_timeout")
+        return rc, b"".join(out_chunks), b"".join(err_chunks)
+    except Exception:
+        _kill_and_reap(proc)
+        raise
     finally:
+        sel.close()
         for stream in (proc.stdout, proc.stderr):
             try:
                 if stream is not None:

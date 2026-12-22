@@ -42,9 +42,9 @@ _LSOF_LISTEN_RE = re.compile(r"^(\S+)\s+(\d+)\s+\S+\s+\S+\s+(IPv[46])\s+\S+\s+\S
 
 def _run_cmd(argv: list[str], timeout: float = 5.0) -> tuple[int, str, str]:
     try:
-        proc = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False)
+        proc = subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=timeout, check=False)
         return proc.returncode, (proc.stdout or ""), (proc.stderr or "")
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired, UnicodeDecodeError):
         return -1, "", ""
 
 
