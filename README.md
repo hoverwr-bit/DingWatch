@@ -2,6 +2,8 @@
 
 # DingWatch
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-hoverwr-bit-dingwatch-d82ff52b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-hoverwr-bit-dingwatch-d82ff52b)
+
 **Local-first universal information hub with on-device Vision OCR, SQLite FTS5, and a zero-dependency stdio MCP server.**
 
 Index scattered **local folders / SMB shares**, **Apple Mail (`.emlx`/`.eml`) archives**, **HTTP/API/RSS snapshots**, **PDF & Office documents**, **screenshots & images (Apple Vision OCR)**, and **local script probes** into a single private SQLite WAL + FTS5 database on your Mac — then query and curate everything from your browser (`127.0.0.1` only) or directly from **Claude Code, Cursor, Codex, and Gemini CLI** via built-in stdio MCP.
